@@ -53,7 +53,10 @@ out.near = await run(`({ n: ${shown}.length, first: ${shown}[0].querySelector('h
 await run("document.getElementById('dp-near').click()");
 out.off = await run(`[${shown}.length, document.querySelector('.r-mi').textContent]`);
 const pickPrice = v => run(`(() => { const f = document.getElementById('r-price'); f.value = '${v}'; f.dispatchEvent(new Event('change')); })()`);
-await pickPrice("12"); out.cheap = await run(`${shown}.length`); await pickPrice("");
+const folded = "document.getElementById('r-fold').hidden", button = "document.getElementById('r-filters')";
+const was = await run(folded); await run(`${button}.click()`);
+await pickPrice("12"); out.cheap = await run(`${shown}.length`); out.fold = [was, await run(folded), await run(`${button}.textContent`)]; await pickPrice("");
+out.controls = await run(`[...[":is(.r-top, .r-do) :is(a, button, summary)", ".r-ev a"].map(q => [...document.querySelectorAll('#eat-bungalow ' + q)].filter(e => e.checkVisibility()).length)]`);
 out.events = await run(`(() => { const b = [...document.querySelectorAll('#r-lists .r-ev')]; return [b.map(e => e.closest('li').querySelector('h3').textContent), b[0].textContent]; })()`);
 // The list: a starred place shows under "Want to go" though stars are off; been and want last through a reload; a shared link leaves them alone
 const mark = (id, k) => run(`document.querySelector('#${id} [data-mark="${k}"]').click()`);

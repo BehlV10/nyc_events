@@ -87,8 +87,8 @@ await send("Page.navigate", { url: url + "?phone=1#view=map" });
 await sleep(2000);
 const phone = await run(`(() => {
   const shown = sel => { const e = document.querySelector(sel); return !!(e && e.offsetWidth); };
-  const wide = [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.dp-scenes, .ch-quick, .ch-carousel, .leaflet-container')).slice(0, 5).map(e => e.className || e.tagName);
-  return { map: shown('#dp-map'), list: shown('#dp-list'), overflow: document.documentElement.scrollWidth - innerWidth, wide, view: document.getElementById('dp').dataset.view, pins: document.querySelectorAll('.dp-pin').length, leaflet: typeof L !== 'undefined' };
+  const wide = [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.dp-scenes, .ch-quick, .ch-carousel, #dp-map')).slice(0, 5).map(e => e.className || e.tagName);
+  return { map: shown('#dp-map'), list: shown('#dp-list'), overflow: document.documentElement.scrollWidth - innerWidth, wide, view: document.getElementById('dp').dataset.view, pins: document.querySelectorAll('.dp-pin').length, mapUp: !!document.querySelector('#dp-map canvas, #dp-map .leaflet-pane') };
 })()`);
 
 // The filters are in a sheet on phones, and a tap on a line opens its details, not the venue's other parties

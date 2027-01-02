@@ -1353,7 +1353,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     elif hub.get("style") == dance_hub.SLUG:
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         hero, filters, body = dance_hub.render_body(events, city_of, _is_event_free, files_out=files_out, limit=max_events, scene=hub.get("scene"))
-        extra_head, extra_css, foot_js = dance_hub.HEAD, dance_hub.CSS, dance_hub.JS
+        extra_head, extra_css, foot_js = dance_hub.head(hub.get("scene")), dance_hub.CSS, dance_hub.JS
         body_tag = f'<body class="comedy-hub ch-{dance_hub.SLUG} look">'
     elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm, markets, kids, theater: one layout (comedy_hub.py)
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
@@ -1831,6 +1831,25 @@ def remove_redirected_folders(base_dir):
     return removed
 
 
+def write_new_years_page(base_dir, site_url=None, dated=(), today=None):
+    """Writes /new-years-eve/, or out of season a page that sends visitors home. (path, whether it belongs in the sitemap)."""
+    import comedy_hub
+    import new_years
+    today = today or datetime.now(EASTERN).date()
+    path = os.path.join(base_dir, new_years.SLUG, "index.html")
+    if new_years.in_season(today):
+        data = new_years_data(dated, today)
+        if comedy_hub.FETCH_FEATURED_IMAGES:   # real builds only (tests never fetch)
+            new_years.fill_pictures(data)
+        html, listed = render_new_years_page(site_url, data), not new_years.thin(data)
+    else:
+        html, listed = new_years.away_html(site_url or get_site_url()), False
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(html)
+    return path, listed
+
+
 def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, venues=None, nights=None, sources=None):
     """Write hub pages, sitemap.xml, robots.txt, and llms.txt into base_dir. `sources`: the scraped sources, for the groups that
     have nothing coming up (tests, with made-up events, leave it out)."""
@@ -1961,20 +1980,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.append(path)
     except Exception as e:  # noqa: BLE001
         print(f"Warning: failed to write the free museum days page: {e}")
-    try:  # New Year's Eve (new_years.py); all year at one address, out of search until venues post their plans
-        import new_years
-        data = new_years_data(dated)
-        import comedy_hub
-        if comedy_hub.FETCH_FEATURED_IMAGES:   # real builds only (tests never fetch)
-            new_years.fill_pictures(data)
-        if new_years.thin(data):
-            thin.add(new_years.SLUG)
-        os.makedirs(os.path.join(base_dir, new_years.SLUG), exist_ok=True)
-        path = os.path.join(base_dir, new_years.SLUG, "index.html")
-        html = render_new_years_page(site_url, data)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(html)
+    try:  # New Year's Eve (new_years.py); one address every year, sent to the home page out of season
+        path, listed = write_new_years_page(base_dir, site_url, dated)
         written.append(path)
+        if not listed:
+            thin.add("new-years-eve")
     except Exception as e:  # noqa: BLE001
         thin.add("new-years-eve")   # not written, so not in the sitemap
         print(f"Warning: failed to write the New Year's Eve page: {e}")
@@ -1993,6 +2003,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.append(michelin.write_near(base_dir, event_index or {}))
     except Exception as e:  # noqa: BLE001
         print(f"Warning: failed to write the events near restaurants: {e}")
+    try:  # "Nearby events": a night out around one of them
+        import plan_page
+        written.append(plan_page.write(base_dir, site_url, event_index or {}))
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: failed to write the plan page: {e}")
     try:  # museum and gallery pages, read at most every 20 hours (exhibitions.json keeps each venue's last good list)
         import exhibitions
         exhibitions.refresh()

@@ -639,7 +639,7 @@ def scrape_luma_calendars_sf(_url, ua):
         for entries in ex.map(fetch, order[:SF_LUMA_MAX_CALENDARS]):
             cal_events = []
             for entry in entries:
-                ev = _luma_entry_to_event(entry, now)
+                ev = _luma_entry_to_event(entry, now, home_tz="America/Los_Angeles")
                 # Only events with a Bay Area pin: a calendar's online or out-of-town events stay out
                 if (not ev or ev.get("lat") is None or not _near_bay_area(ev) or not _is_within_sf_horizon(ev)
                         or re.match(r"\s*private event\b", ev["name"], re.I)):
@@ -683,7 +683,7 @@ def scrape_luma_sf(_url, ua, place_id="discplace-BDj7GNbGlsF7Cka", center=SF_CEN
         except Exception:
             break
         for entry in data.get("entries") or []:
-            ev = _luma_entry_to_event(entry, now)
+            ev = _luma_entry_to_event(entry, now, home_tz="America/Los_Angeles")
             if not ev or not _near_bay_area(ev):
                 continue
             key = (ev["name"].lower(), ev["date"][:10])
@@ -708,7 +708,7 @@ def scrape_luma_sf(_url, ua, place_id="discplace-BDj7GNbGlsF7Cka", center=SF_CEN
             except Exception:
                 break
             for entry in data.get("entries") or []:
-                ev = _luma_entry_to_event(entry, now, _LUMA_CATEGORY_DEFAULTS.get(cat_id, "community"))
+                ev = _luma_entry_to_event(entry, now, _LUMA_CATEGORY_DEFAULTS.get(cat_id, "community"), home_tz="America/Los_Angeles")
                 if ev and cat_id in ("cat-tech", "cat-ai", "cat-crypto"):
                     tech_urls.add(ev["url"])
                 if not ev or not _near_bay_area(ev) or re.match(r"\s*private event\b", ev["name"], re.I):

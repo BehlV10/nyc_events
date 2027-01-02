@@ -1044,16 +1044,39 @@ _PLAIN_TITLE_KINDS = [
     ("community", r"\bkennel club dog show\b"),
     ("art",       r"\bstencil\w* (?:class|workshop)|\bscreen[- ]?print(?:s|ing)?\b|\bfigure drawing\b|\bpaint (?:&|and|n) sip\b"),
     ("books",     r"\bbook sale\b(?! donation)"),
-    ("gaming",    r"\bfriday night magic\b"),
+    # "Sunday Night Gaming at Hex & Co.", not "gaming + skate all night"
+    ("gaming",    r"\bfriday night magic\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day (?:night )?gaming\b|\bboard gaming\b|\bword games\b"),
 ]
 _PLAIN_TITLE_KINDS = [(cat, re.compile(p, re.I)) for cat, p in _PLAIN_TITLE_KINDS]
+# A social deduction game. "Blood on the Clocktower Lying Party" is a game night too, so this is checked before the party words.
+_CLOCKTOWER_GAME_RE = re.compile(r"\bblood on the clock ?tower\b|\bclocktower for all\b", re.I)
 # A bar's visiting kitchen ("Mom's Momo Truck" at a shuffleboard club)
 _FOOD_TRUCK_RE = re.compile(r"\b(?:pizza|taco|momo|food|kitchen) truck\b|\btaqueria\b.*\btruck\b|\bpop[- ]?up kitchen\b", re.I)
 # A variety show, a sideshow or a storytelling night in a bar is on stage. Elsewhere these words can mean other things.
 _BAR_STAGE_NIGHT_RE = re.compile(r"\b(?:variety show|sideshow|storytelling)\b", re.I)
 
 
+# Mario Kart and the other games, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
+# go with the games. Not a person called Mario ("Mario Lanza Tribute").
+_MARIO_RE = re.compile(r"\b(?:mario (?:kart|party|tennis|golf|strikers|maker)|(?:super mario|mario bros|mario brothers)\b.*\b(?:tournament|game night|speedrun\w*))\b", re.I)
+_MARIO_FILM_RE = re.compile(r"\bsuper mario (?:bros|brothers|galaxy)\b", re.I)
+
+
+def is_mario_game(name):
+    return bool(_MARIO_RE.search(name or ""))
+
+
+def is_mario_film(name):
+    """"Super Mario Bros (1993)", "The Super Mario Bros. Movie": a screening, not a game night."""
+    return bool(_MARIO_FILM_RE.search(name or "")) and not is_mario_game(name) \
+        and bool(re.search(r"\((?:19|20)\d\d\)|\bmovie\b|\bfilm\b|\bscreening\b", name or "", re.I))
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
+    if is_mario_game(text):
+        return "gaming"
+    if is_mario_film(text):
+        return "film"
     if is_pro_game(text):
         return "sports"
     if is_utility_event(text):
@@ -1086,6 +1109,8 @@ def guess_category(text, default="community", venue=None, source_url=None):
         return default
     if default == "dance class":
         return default
+    if _CLOCKTOWER_GAME_RE.search(text):
+        return "gaming"
     if default in ("dance", "community", "music", "clubbing", "party", "other") and _FOLK_DANCE_RE.search(text):
         return "dance"
     if default in ("community", "music", "outdoors", "other") and _CHRISTMAS_CAROL_RE.search(text):
@@ -6190,6 +6215,39 @@ def _aeg_sales_info(ev, now=None):
     return out
 
 
+def _alamo_effectively_sold_out(cinema_id, session_id, ua):
+    """True when an Alamo session has no regular (non-ADA, companion or house) seats left.
+    Fails open (False) on network or schema errors so we never hide a live screening by mistake."""
+    if not cinema_id or not session_id:
+        return False
+    try:
+        r = _SESSION.get(
+            f"https://drafthouse.com/s/mother/v1/app/seats/{cinema_id}/{session_id}",
+            headers={"User-Agent": ua},
+            timeout=8,
+        )
+        if r.status_code != 200:
+            return False
+        areas = (((r.json() or {}).get("data") or {}).get("seatingData") or {}).get("areas") or []
+        seats = [
+            seat
+            for area in areas
+            for row in (area.get("rows") or [])
+            for seat in (row.get("seats") or [])
+            if seat.get("seatNumber")
+        ]
+        if not seats:
+            return False
+        regular_open = sum(
+            1 for seat in seats
+            if (seat.get("seatStatus") or "").upper() == "EMPTY"
+            and (seat.get("seatStyle") or "").upper() not in ("HANDICAP", "COMPANION", "WHEELCHAIR", "ADA", "HOUSE")
+        )
+        return regular_open == 0
+    except Exception:
+        return False
+
+
 def scrape_alamo_drafthouse(url, ua):
     """Alamo Drafthouse NYC: Movie Parties, Q&As, special events and repertory showings as
     calendar events; normal first-run showtimes folded per film/cinema/day as `film_only`."""
@@ -6197,6 +6255,7 @@ def scrape_alamo_drafthouse(url, ua):
     events = []
     seen = set()
     now = datetime.now(timezone.utc)
+    seat_check_horizon = now + timedelta(days=7)
     try:
         resp = _SESSION.get(u, headers={"User-Agent": ua}, timeout=15)
         if resp.status_code != 200:
@@ -6231,11 +6290,14 @@ def scrape_alamo_drafthouse(url, ua):
             p_slug = s.get("presentationSlug")
             c_id = s.get("cinemaId")
             show_time = s.get("showTimeClt")
-            if not p_slug or not c_id or not show_time or p_slug not in p_map:
+            status = (s.get("status") or "").upper()
+            if not p_slug or not c_id or not show_time or p_slug not in p_map or status in ("PAST", "CANCELLED"):
                 continue
             title, is_special, image = p_map[p_slug]
             c_info = c_map.get(c_id) or ("Alamo Drafthouse NYC", "New York, NY")
             if not is_special:
+                if status in ("SOLDOUT", "SOLD_OUT"):
+                    continue
                 try:
                     local = datetime.fromisoformat(show_time).replace(tzinfo=EASTERN)
                 except ValueError:
@@ -6250,6 +6312,9 @@ def scrape_alamo_drafthouse(url, ua):
                 continue
             if dt < now:
                 continue
+            sold_out = status in ("SOLDOUT", "SOLD_OUT")
+            if not sold_out and dt <= seat_check_horizon:
+                sold_out = _alamo_effectively_sold_out(c_id, s.get("sessionId"), ua)
             t_url = f"https://drafthouse.com/nyc/show/{p_slug}?cinemaId={c_id}"
             k = (title.lower(), dt.isoformat(), c_id)
             if k not in seen:
@@ -6262,6 +6327,7 @@ def scrape_alamo_drafthouse(url, ua):
                     "address": c_info[1],
                     "price": None,
                     "category": "film",
+                    **({"sold_out": True} if sold_out else {}),
                     **({"image": image} if image else {}),
                 })
         for (c_name, c_addr), rows in regular_rows.items():
@@ -6551,7 +6617,7 @@ def scrape_new_school(url, ua):
     return events
 
 
-def scrape_nitehawk_cinema(url, ua):
+def scrape_nitehawk_cinema(url, ua, days_ahead=21):
     """Nitehawk Cinema (Williamsburg & Prospect Park) direct showtimes and ticketing."""
     base_url = url or "https://nitehawkcinema.com/williamsburg/"
     try:
@@ -6560,11 +6626,19 @@ def scrape_nitehawk_cinema(url, ua):
     except Exception:
         return []
     soup = BeautifulSoup(resp.text, "html.parser")
-    date_links = [a.get("href") for a in soup.find_all("a") if a.get("href") and re.search(r"/\d{4}-\d{2}-\d{2}/\d+/", a.get("href"))]
+    # The page links only the next three days, but its date picker lists every day with a show.
+    today = datetime.now(EASTERN).date()
+    m_dates = re.search(r'nhScheduledDates"?\]?\s*=\s*(\[[^\]]*\])', resp.text)
+    offsets = {}
+    for ds in re.findall(r"\d{4}-\d{2}-\d{2}", m_dates.group(1)) if m_dates else []:
+        offsets[ds] = (datetime.strptime(ds, "%Y-%m-%d").date() - today).days
+    date_links = [f"{base_url.rstrip('/')}/{ds}/{n}/" for ds, n in sorted(offsets.items()) if 0 <= n <= days_ahead]
+    if not date_links:
+        date_links = [a.get("href") for a in soup.find_all("a") if a.get("href") and re.search(r"/\d{4}-\d{2}-\d{2}/\d+/", a.get("href"))]
     if not date_links:
         date_links = [base_url]
     else:
-        date_links = list(dict.fromkeys(date_links))[:7]
+        date_links = list(dict.fromkeys(date_links))[:days_ahead + 1]
 
     venue_name = "Nitehawk Cinema Williamsburg" if "williamsburg" in base_url else "Nitehawk Cinema Prospect Park"
     address = "136 Metropolitan Ave, Brooklyn, NY 11249" if "williamsburg" in base_url else "188 Prospect Park West, Brooklyn, NY 11215"
@@ -6572,7 +6646,10 @@ def scrape_nitehawk_cinema(url, ua):
     events = []
     seen = set()
     regular_rows = []
-    for durl in date_links:
+    later_movies = []  # untagged films found on day pages; the home page lists only the next few days
+    for i, durl in enumerate(date_links):
+        if i:
+            time.sleep(0.5)
         m_date = re.search(r"/(\d{4}-\d{2}-\d{2})/", durl)
         day_str = m_date.group(1) if m_date else datetime.now(EASTERN).strftime("%Y-%m-%d")
         try:
@@ -6595,6 +6672,8 @@ def scrape_nitehawk_cinema(url, ua):
                 continue
             # Untagged showings are the regular run (/film/ only); Brunch, 35mm, Q&As etc. are specials.
             tag_label = pills[0] if pills else None
+            if not tag_label:
+                later_movies.append(m_a["href"].split("?")[0])
             for btn in sc.select(".showtime-button-row a"):
                 time_txt = btn.text.strip().split("\n")[0].strip()
                 tix_url = btn.get("href") or durl
@@ -6635,8 +6714,8 @@ def scrape_nitehawk_cinema(url, ua):
     # run. Repertory ticket types mark revival screenings; the rest are the regular run.
     special_urls = {e["url"] for e in events}
     movie_urls = list(dict.fromkeys(
-        a["href"] for a in soup.find_all("a", href=True)
-        if re.search(r"/movies/[\w-]+/?$", a["href"]) and base_url.rstrip("/") in a["href"]))[:30]
+        href for href in [a["href"] for a in soup.find_all("a", href=True)] + later_movies
+        if re.search(r"/movies/[\w-]+/?$", href) and base_url.rstrip("/") in href))[:30]
     for murl in movie_urls:
         time.sleep(0.5)
         try:
@@ -9430,7 +9509,18 @@ TECH_EVENT_RE = re.compile(
 )
 
 
-def _luma_entry_to_event(entry, now, default_category="community"):
+def _luma_in_another_zone(ev, home):
+    """True for an event with no pin whose clock isn't the city's: a worldwide calendar's "Nairobi" meetup."""
+    if ev.get("coordinate") or not ev.get("timezone"):
+        return False
+    try:
+        at = datetime.fromisoformat(ev["start_at"].replace("Z", "+00:00"))
+        return at.astimezone(ZoneInfo(ev["timezone"])).utcoffset() != at.astimezone(ZoneInfo(home)).utcoffset()
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
+def _luma_entry_to_event(entry, now, default_category="community", home_tz="America/New_York"):
     """One Luma API entry ({event, calendar, hosts, ticket_info}) -> our event dict, or None."""
     ev = entry.get("event") or {}
     name = (ev.get("name") or "").strip()
@@ -9450,6 +9540,8 @@ def _luma_entry_to_event(entry, now, default_category="community"):
 
     slug = ev.get("url") or ""
     link = slug if slug.startswith("http") else f"https://lu.ma/{slug}"
+    if _luma_in_another_zone(ev, home_tz):
+        return None
 
     geo = ev.get("geo_address_info") or {}
     cal = entry.get("calendar") or {}
@@ -10580,7 +10672,7 @@ def scrape_grownyc_greenmarkets(url, ua):
                 i += 1
             i += 1
         events += _recurring_market_events(
-            name, name, f"{name}, {toks[0]}, NY", lat, lng, link["href"] if link else "https://www.grownyc.org/greenmarket",
+            name, name, "", lat, lng, link["href"] if link else "https://www.grownyc.org/greenmarket",
             schedules, f"GrowNYC farmers market in {toks[0]}: fresh produce, baked goods, dairy and more from regional farms.",
             borough_key=_BOROUGH_KEYS[toks[0]])
     return events
@@ -10588,7 +10680,7 @@ def scrape_grownyc_greenmarkets(url, ua):
 
 # Down to Earth Markets' New York City farmers markets (downtoearthmarkets.com/farmers-markets)
 _DOWN_TO_EARTH_MARKETS = (
-    ("McGolrick Park Farmers Market", "Greenpoint", "brooklyn", "McGolrick Park, Driggs Ave & Nassau Ave, Brooklyn, NY 11222", 40.7354, -73.9515, 6, "9:00 am - 2:00 pm"),
+    ("McGolrick Park Farmers Market", "Greenpoint", "brooklyn", "McGolrick Park, Driggs Ave & Nassau Ave, Brooklyn, NY 11222", 40.72445, -73.94336, 6, "9:00 am - 2:00 pm"),
     ("Park Slope Farmers Market", "Park Slope", "brooklyn", "4th St off 5th Ave (Washington Park), Brooklyn, NY 11215", 40.6727, -73.9855, 6, "9:00 am - 2:00 pm"),
     ("Battery Park City Farmers Market", "Battery Park City", "manhattan", "River Terrace between Murray St & North End Ave, New York, NY 10282", 40.7149, -74.0165, 6, "9:00 am - 2:00 pm"),
     ("Chelsea Farmers Market", "Chelsea", "manhattan", "W 23rd St off 9th Ave, New York, NY 10011", 40.7466, -73.9988, 5, "9:00 am - 2:00 pm"),
@@ -19237,6 +19329,37 @@ def scrape_museum_exhibitions(url, ua):
     return events
 
 
+def scrape_frick(url, ua):
+    """The Frick Collection's calendar, from the public feed its own page loads (Trumba). Left out: members' events,
+    online ones, and the 15-minute gallery talks given most days with admission."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    now, events = datetime.now(EASTERN), []
+    for item in resp.json():
+        name = " ".join(html.unescape(html.unescape(item.get("title") or "")).split())
+        if not name or item.get("canceled") or "member" in f"{item.get('template')} {item.get('categoryCalendar')} {name}".lower() \
+                or "online" in f"{item.get('locationType')} {item.get('location')} {item.get('template')}".lower() \
+                or re.fullmatch(r"(?i)gallery talks?", name):
+            continue
+        start = datetime.fromisoformat(item["startDateTime"]).replace(tzinfo=EASTERN)
+        if start < now:
+            continue
+        end = datetime.fromisoformat(item["endDateTime"]).replace(tzinfo=EASTERN) if item.get("endDateTime") else None
+        about = BeautifulSoup(item.get("description") or "", "html.parser").get_text(" ", strip=True)
+        kind = item.get("template") or ""
+        event = {"name": name, "date": start.astimezone(timezone.utc).isoformat(), "url": item.get("permaLinkUrl") or url,
+                 "venue": "The Frick Collection", "address": "1 E 70th St, New York, NY 10021", "price": None,
+                 "category": "music" if kind == "Concerts" else "art", "description": about[:300] or None}
+        if end and end > start:
+            event["end"] = end.astimezone(timezone.utc).isoformat()
+        if kind == "Free Nights":
+            event["price"] = "Free"
+        if item.get("reservationFull"):
+            event["description"] = "Full. " + (event["description"] or "")
+        events.append(event)
+    return events
+
+
 def scrape_bbg_lightscape(url, ua):
     """Lightscape at Brooklyn Botanic Garden, from BBG's own page. The page gives the run ("November 20,
     2026-January 3, 2027") and the ticket prices; entry is timed through the ticketing widget, so the
@@ -20574,6 +20697,125 @@ def scrape_holiday_display(url, ua, name, venue, address, start, end, descriptio
     return [event]
 
 
+def scrape_sewing_clubhouse(url, ua):
+    """The Sewing Clubhouse (LIC & Brooklyn): Squarespace store JSON where each workshop item
+    lists upcoming session dates in its variant attributes (e.g. "Jan 3rd Sun (LIC): 10am-1pm")."""
+    r = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
+    r.raise_for_status()
+    data = r.json()
+    zone = ZoneInfo("America/New_York")
+    today = datetime.now(zone).date()
+    months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+              "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+    out = []
+    for item in (data.get("items") or []):
+        title = (item.get("title") or "").strip()
+        if not title or "gift card" in title.lower() or "certificate" in title.lower():
+            continue
+        full_url = item.get("fullUrl") or ""
+        ev_url = full_url if full_url.startswith("http") else f"https://www.thesewingclubhouse.com{full_url}"
+        sc = item.get("structuredContent") or {}
+        for var in (sc.get("variants") or []):
+            attrs = var.get("attributes") or {}
+            dtext = " ".join(str(v) for v in attrs.values()).strip()
+            if not dtext:
+                continue
+            m = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})", dtext, re.I)
+            if not m:
+                continue
+            mon = months[m.group(1)[:3].lower()]
+            day_num = int(m.group(2))
+            yr = today.year + (1 if mon < today.month - 2 else 0)
+            try:
+                d = date(yr, mon, day_num)
+            except ValueError:
+                continue
+            if d < today or d > today + timedelta(days=90):
+                continue
+            # "10am-1pm", or "6:30-9:30pm" where the start borrows the end's am/pm
+            tm = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:(?:-|–|to)\s*(\d{1,2})(?::\d{2})?\s*(am|pm))?", dtext[m.end():].split(":", 1)[-1], re.I)
+            hr, mn, known = 0, 0, False
+            if tm and (tm.group(3) or tm.group(5)):
+                half = (tm.group(3) or tm.group(5)).lower()
+                if not tm.group(3) and half == "pm" and int(tm.group(1)) % 12 > int(tm.group(4)) % 12:
+                    half = "am"   # "10-1pm"
+                hr, mn, known = int(tm.group(1)) % 12 + (12 if half == "pm" else 0), int(tm.group(2) or 0), True
+            is_bk = "brooklyn" in dtext.lower()
+            venue = "The Sewing Clubhouse (Brooklyn)" if is_bk else "The Sewing Clubhouse (LIC)"
+            addr = "25 Flatbush Ave, Brooklyn, NY 11217" if is_bk else "44-02 23rd St, Long Island City, NY 11101"
+            pm = (var.get("priceMoney") or {}).get("value")
+            price = f"${float(pm):.0f}" if pm else None
+            begin = datetime(d.year, d.month, d.day, hr, mn, tzinfo=zone)
+            out.append({
+                "name": title,
+                "url": ev_url,
+                "venue": venue,
+                "address": addr,
+                "category": "community",
+                "price": price,
+                "description": dtext,
+                "date": begin.astimezone(timezone.utc).isoformat(),
+                **({} if known else {"_time_unknown": True}),
+            })
+    return out
+
+
+def scrape_lalalu_nyc(url, ua):
+    """LaLaLu NYC (Hamilton Heights / Harlem): WooCommerce Store API events & creative workshops
+    with dates embedded in titles (e.g. "Bird in Hand 1.20" or "Dec. 30")."""
+    import html as _html
+    r = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
+    r.raise_for_status()
+    prods = r.json()
+    zone = ZoneInfo("America/New_York")
+    today = datetime.now(zone).date()
+    months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+              "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+    out = []
+    for p in prods if isinstance(prods, list) else []:
+        name = _html.unescape((p.get("name") or "").strip())
+        if not name:
+            continue
+        mon = day_num = None
+        m1 = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b", name, re.I)
+        m2 = re.search(r"\b(\d{1,2})\.(\d{1,2})\b", name)
+        if m1:
+            mon, day_num = months[m1.group(1)[:3].lower()], int(m1.group(2))
+        elif m2 and 1 <= int(m2.group(1)) <= 12 and 1 <= int(m2.group(2)) <= 31:
+            mon, day_num = int(m2.group(1)), int(m2.group(2))
+        if not (mon and day_num):
+            continue
+        yr = today.year + (1 if mon < today.month - 2 else 0)
+        try:
+            d = date(yr, mon, day_num)
+        except ValueError:
+            continue
+        if d < today or d > today + timedelta(days=90):
+            continue
+        nl = name.lower()
+        if "bird in hand" in nl:
+            venue, addr = "Bird in Hand", "3511 Broadway, New York, NY 10031"
+        elif "buunni" in nl:
+            venue, addr = "Buunni Coffee", "4961 Broadway, New York, NY 10034"
+        else:
+            venue, addr = "LaLaLu NYC", "Hamilton Heights, New York, NY"
+        cents = (p.get("prices") or {}).get("price")
+        price = "Free" if cents == "0" else (f"${int(cents)/100:.0f}" if str(cents or "").isdigit() else None)
+        begin = datetime(d.year, d.month, d.day, 18, 0, tzinfo=zone)
+        out.append({
+            "name": name,
+            "url": p.get("permalink") or url,
+            "venue": venue,
+            "address": addr,
+            "category": "art",
+            "price": price,
+            "description": "Creative workshop hosted by LaLaLu NYC.",
+            "date": begin.astimezone(timezone.utc).isoformat(),
+            "_time_unknown": True,
+        })
+    return out
+
+
 def scrape_seasonal_nights(url, ua, name, venue, address, start, end, description, open_time=None,
                            close_time=None, closed=(), weekdays=None, price=None, category="outdoors",
                            lat=None, lng=None, tz="America/New_York", days=45):
@@ -21430,6 +21672,17 @@ _ALL_VENUES = [
      "kwargs": {"name": "Christmas Tree and Neapolitan Baroque Cr\u00e8che", "venue": "The Metropolitan Museum of Art", "address": "1000 5th Ave, New York, NY 10028",
                 "start": "2026-11-24", "end": "2027-01-06", "price": "With museum admission",
                 "description": "The Met's annual tree and 18th-century Neapolitan Nativity scene in the Medieval Sculpture Hall (Gallery 305), in front of the Valladolid Cathedral choir screen. Included with Museum admission."}},
+    {"name": "The Frick Collection (own calendar)", "url": "https://www.trumba.com/calendars/frick2.json", "ua": UA_CHROME, "scraper": scrape_frick, "default_category": "art"},
+    # Holiday attractions, dates from their own pages (checked Dec 31, 2026); each needs new dates next season
+    # Left out on purpose: Pinkmas at the Museum of Ice Cream, a year-round business's regular attraction with holiday decorations (an ad, not an event)
+    {"name": "The Elf Experience", "url": "https://elftheexperience.com/", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
+     "kwargs": {"name": "The Elf Experience at Rockefeller Center", "venue": "HERO NYC", "address": "19 W 49th St, New York, NY 10020",
+                "start": "2026-11-14", "end": "2027-01-18", "category": "family",
+                "description": "Walk through the film Elf, from Papa Elf's storybook to Santa's Workshop. About 40 minutes, timed tickets."}},
+    {"name": "PaleyLand", "url": "https://www.paleycenter.org/events/paleyland", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
+     "kwargs": {"name": "PaleyLand at the Paley Museum", "venue": "The Paley Center for Media", "address": "25 W 52nd St, New York, NY 10019",
+                "start": "2026-11-28", "end": "2027-01-10", "category": "family", "price": "With museum admission",
+                "description": "Holiday screenings, crafts, photo spots and a train display. Wednesday to Sunday, noon to 6 pm."}},
     {"name": "Brooklyn Bridge Park (Official Calendar)", "url": "https://brooklynbridgepark.org/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "/event/", "venue": "Brooklyn Bridge Park", "address": "334 Furman St, Brooklyn, NY 11201"}},
     {"name": "Hudson Yards Events", "url": "https://www.hudsonyardsnewyork.com/events", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "community", "kwargs": {"link_re": "^/events/[^/]+$", "venue": "Hudson Yards", "address": "20 Hudson Yards, New York, NY 10001"}},
     {"name": "Wave Hill", "url": "https://www.wavehill.org/calendar", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "outdoors", "kwargs": {"link_re": "^/calendar/[^/?]+$", "venue": "Wave Hill", "address": "4900 Independence Ave, Bronx, NY 10471"}},
@@ -22242,6 +22495,26 @@ _ALL_VENUES += [
     {"name": "Gerald W. Lynch Theater (John Jay)", "url": "https://geraldwlynchtheater.com/calendar-events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "theater"},
     {"name": "Medgar Evers College Events", "url": "https://www.mec.cuny.edu/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Urbane Arts Club", "url": "https://www.urbanebrooklyn.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "art"},
+    {"name": "Negative Space Cinema", "url": "https://www.negativespacecinema.com", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "film"},
+    {"name": "Jazz WaHi (Washington Heights)", "url": "https://www.jazzwahi.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music",
+     "kwargs": {"own_location": True}},
+    {"name": "The Orchestra Now (Bard)", "url": "https://ton.bard.edu/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
+    {"name": "The Sewing Clubhouse (LIC & Brooklyn)", "url": "https://www.thesewingclubhouse.com/adult-classesworkshops?format=json", "ua": UA_CHROME, "scraper": scrape_sewing_clubhouse, "default_category": "community"},
+    {"name": "LaLaLu NYC (Hamilton Heights)", "url": "https://lalalunyc.com/wp-json/wc/store/v1/products?category=432&per_page=30", "ua": UA_CHROME, "scraper": scrape_lalalu_nyc, "default_category": "art"},
+    # Every Tuesday, signups at 7 and racing at 8 (sidequestsnyc.substack.com, read 2027-01-01). The bar has no events calendar.
+    {"name": "Arcadia Weekly Mario Kart Tournament", "url": "https://arcadiabarlic.com/", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "default_category": "gaming",
+     "kwargs": {
+         "name": "Weekly Mario Kart Tournament",
+         "venue": "Arcadia Bar & Kitchen",
+         "address": "12-21 Astoria Blvd, Astoria, NY 11102",
+         "start": "2027-01-01",
+         "end": "2027-12-31",
+         "open_time": "20:00",
+         "weekdays": (1,),
+         "category": "gaming",
+         "description": "Mario Kart night every Tuesday. Signups start at 7 PM and racing at 8. Check @arcadiabarnyc on Instagram before you go.",
+     }},
     {"name": "Bronx Zoo Holiday Lights", "url": "https://bronxzoo.com/holiday-lights", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
      "default_category": "outdoors",
      "kwargs": {
@@ -25371,6 +25644,8 @@ def get_all_events(force=False, soft_deadline_secs=None, failures_path=None):
         _run_pass("missing_prices", lambda: event_prices.fill_missing_prices(results))
         _run_pass("free_claims", lambda: free_claims.clean(results))
         _run_pass("free_claim_pages", lambda: free_claims.check_pages(results))
+        import featured_check
+        _run_pass("featured_availability", lambda: featured_check.check(results))
     finally:
         _RUN_DEADLINE = None
     if deadline is not None and time.monotonic() >= deadline:

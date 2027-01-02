@@ -39,6 +39,14 @@
     "checked": "2026-12-30",
     "image": ""
   },
+  "https://brooklyn.brooklynbowl.com/events/detail/family-bowl-238": {
+    "checked": "2027-01-02",
+    "image": ""
+  },
+  "https://brooklyn.brooklynbowl.com/events/detail/open-for-bowling-75": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://brooklynflea.com/": {
     "checked": "2026-12-04",
     "image": "http://static1.squarespace.com/static/678036e38743f46943278731/t/67a93c4a2028860f5448a639/1739144266145/BK+Logo.png?format=1500w"
@@ -46,6 +54,10 @@
   "https://bryantpark.org/activities/holiday-shops": {
     "checked": "2026-12-04",
     "image": "https://bryantpark.org/images/cache/assets/uploads/images/meta/Winter-Village_lores_2021-12-15_Colin-Miller_22-1200x627.jpg"
+  },
+  "https://casa-belvedere.org/event/la-befana-a-celebration-of-italian-tradition/": {
+    "checked": "2027-01-02",
+    "image": ""
   },
   "https://caveat.nyc/events/comedians-interview-experts-talking-with-dolphins-with-brian-furey-and-diana-reiss-2026-12-13": {
     "checked": "2026-12-06",
@@ -83,12 +95,20 @@
     "checked": "2026-12-22",
     "image": "https://caveat.nyc/og-image/seatbelts-kids-the-unauthorized-magic-school-bus-parody-musical-2027-01-02.jpg"
   },
+  "https://caveat.nyc/events/the-new-york-groove-live-2027-01-05": {
+    "checked": "2027-01-02",
+    "image": "https://caveat.nyc/og-image/the-new-york-groove-live-2027-01-05.jpg"
+  },
   "https://caveat.nyc/events/the-power-joker-a-robert-moses-comedy-show-2026-12-20": {
     "checked": "2026-12-13",
     "image": "https://caveat.nyc/og-image/the-power-joker-a-robert-moses-comedy-show-2026-12-20.jpg"
   },
   "https://cityislandsplash.com/events/395": {
     "checked": "2026-12-25",
+    "image": "https://cityislandsplash.com/images/sports/walking.png"
+  },
+  "https://cityislandsplash.com/events/456": {
+    "checked": "2027-01-01",
     "image": "https://cityislandsplash.com/images/sports/walking.png"
   },
   "https://cityislandsplash.com/events/509": {
@@ -121,6 +141,10 @@
   },
   "https://cmom.org/event/puppet-play-singalong-and-games-with-chickenshed-nyc/2027-01-02/1/": {
     "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://cmom.org/event/sewing-shapes-artwork/2027-01-12/": {
+    "checked": "2027-01-01",
     "image": ""
   },
   "https://cmom.org/event/snowy-habitat-sensory-bin/2027-01-07/": {
@@ -162,6 +186,10 @@
   "https://event.tixologi.com/event/16829/tickets": {
     "checked": "2026-12-17",
     "image": "https://storage.googleapis.com/partner-portal-storage/ticketing/others/AlisonLeibysChristmasEveSpectacularpngf8d0c96d-d103-4538-be3e-15ff21059a37.webp"
+  },
+  "https://event.tixologi.com/event/17666/tickets": {
+    "checked": "2027-01-02",
+    "image": "https://storage.googleapis.com/partner-portal-storage/ticketing/events/eventeb4a5189-d810-4c19-a288-60529fb766cf.webp"
   },
   "https://eventbrite.com/e/town-hall-cafe-living-well-together-tickets-2006420743455?&aff=donyc": {
     "checked": "2026-12-17",
@@ -259,6 +287,10 @@
     "checked": "2026-12-18",
     "image": "https://kydlabs.imgix.net/s/EVbea189aa-ee3f-4fbc-bc3e-e2347353f654/5e175e11-a1fd-4f0f-a2ba-54ef8e32b12b.jpeg?auto=format,compress&q=40&h=1080"
   },
+  "https://kyd.to/EQbxTtGd": {
+    "checked": "2027-01-01",
+    "image": "https://kydlabs.imgix.net/s/EV97b98fde-4fe4-447a-99ee-882eb54431aa/85d7dbec-4666-485e-900b-0160a4a9c663.png?auto=format,compress&q=40&h=1080"
+  },
   "https://kyd.to/h6c1m2TB": {
     "checked": "2026-12-13",
     "image": "https://kydlabs.imgix.net/s/EV52482b62-7332-47a5-bf55-ef928d425533/a4e98bdb-065e-4f2b-9820-c1965eec2673.jpeg?auto=format,compress&q=40&h=1080"
@@ -313,6 +345,10 @@
   },
   "https://mocada.org/event/the-lay-outs-buyblk-byblk-x-mocada-holiday-pop-up-market/": {
     "checked": "2026-12-17",
+    "image": ""
+  },
+  "https://momath.org/math-encounters": {
+    "checked": "2027-01-02",
     "image": ""
   },
   "https://movingimage.org/event/emmet-otters-jug-band-christmas/": {
@@ -407,6 +443,10 @@
     "checked": "2026-12-13",
     "image": "https://newyorkcomedyclub.com/img/events/Pedro-Gonzalez-NYCC-GRAM-Jan-17-2027-Graphics-1072x680-2-b0251668-main-image.jpg"
   },
+  "https://newyorkcomedyclub.com/events/phoebe-robinson-monroe-martin-laura-sogar": {
+    "checked": "2027-01-02",
+    "image": "https://newyorkcomedyclub.com/img/comedians/Hittin-The-Road-dae70b29-main-image.jpg"
+  },
   "https://newyorkcomedyclub.com/events/shawn-chidiac-2026-07-05190000": {
     "checked": "2026-12-28",
     "image": "https://newyorkcomedyclub.com/img/events/Shawn-Chidiac-NYCC-GRAM-July-5-2026-Graphics-1072x680-2-9565162d-main-image.jpg"
@@ -497,6 +537,10 @@
   },
   "https://posh.vip/e/die-hard-xmas-day-movie-screening-free": {
     "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://posh.vip/e/lpr-new-years-eve-2027?t=venue": {
+    "checked": "2027-01-01",
     "image": ""
   },
   "https://posterhouse.org/event/third-sunday-always-free-16/": {
@@ -620,7 +664,7 @@
     "image": "http://static1.squarespace.com/static/66ec8f7d82756a1642371080/68cdb8533c07432c4869d9fe/6b102b8b614aef704190314b/1796221887873/IMG_1307.png?format=1500w"
   },
   "https://thecomedybureau.com/show/15th-annual-50-first-jokes-in-nyc-2/2027-01-08/": {
-    "checked": "2026-12-17",
+    "checked": "2027-01-01",
     "image": ""
   },
   "https://thecomedybureau.com/show/christmas-eve-the-stand-in-nyc/2026-12-24/2/": {
@@ -743,6 +787,10 @@
     "checked": "2026-12-22",
     "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/7f0ae181-ac33-4f20-97ef-bb282e4dfe28.jpg"
   },
+  "https://tickets.citywinery.com/event/kanpai-at-midnight-new-years-eve-rooftop-party-f0xgws": {
+    "checked": "2027-01-01",
+    "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/2f808af0-b68d-433d-a588-a2a1fbfcbcee.jpg"
+  },
   "https://tickets.citywinery.com/event/magic-in-a-bottle-at-city-winery-h0pz1a": {
     "checked": "2026-12-30",
     "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/397b6b3b-0ae8-45af-84c2-837bfe8dd96d.jpg"
@@ -758,6 +806,10 @@
   "https://tickets.citywinery.com/event/raheem-devaughn-n7rizr": {
     "checked": "2026-12-22",
     "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/8217bf7e-3c80-425a-89b6-604169e75dc3.jpg"
+  },
+  "https://tickets.citywinery.com/event/robert-burke-warren-bowie-birthday-bash-2027-6yvc04": {
+    "checked": "2027-01-02",
+    "image": "https://s3.eu-central-1.amazonaws.com/yt-s3/80f20f7e-0c2f-420e-bee7-4875ac16afc2.jpg"
   },
   "https://tickets.nycballet.com/booking/production/9686": {
     "checked": "2026-12-30",
@@ -887,6 +939,14 @@
     "checked": "2026-12-22",
     "image": "https://whitneymedia.org/assets/image/821826/Littlebigpainting.jpg"
   },
+  "https://whitney.org/events/minnie-evans-15-min-tours": {
+    "checked": "2027-01-02",
+    "image": ""
+  },
+  "https://whitney.org/events/minnie-evans-tour": {
+    "checked": "2027-01-01",
+    "image": "https://whitneymedia.org/assets/image/833888/WMAA186094_EXME056_Evans_web.jpg"
+  },
   "https://whitney.org/events/untitled-america-15min-ffn": {
     "checked": "2026-12-29",
     "image": "https://whitneymedia.org/assets/image/820546/50.23_tooker_web.jpg"
@@ -1001,6 +1061,10 @@
   },
   "https://www.brooklynkids.org/events/amazon-free-hours-2026-12-31/": {
     "checked": "2026-12-26",
+    "image": ""
+  },
+  "https://www.brooklynkids.org/events/amazon-free-hours-2027-01-07/": {
+    "checked": "2027-01-02",
     "image": ""
   },
   "https://www.brooklynkids.org/events/animal-encounters-1-14/": {
@@ -1155,6 +1219,22 @@
     "checked": "2026-12-31",
     "image": ""
   },
+  "https://www.carnegiehall.org/Calendar/2027/01/11/The-Royal-Gala-Concert-2027-0730PM": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.carnegiehall.org/Calendar/2027/01/12/On-the-Town-in-Concert-0700PM": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.carnegiehall.org/Calendar/2027/01/12/SongStudio-Mary-Testa-Master-Class-0600PM": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.carnegiehall.org/Calendar/2027/01/21/The-Met-Orchestra-Chamber-Ensemble-0730PM": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://www.carnegiehall.org/calendar": {
     "checked": "2026-12-10",
     "image": "https://carnegiehall.imgix.net:443/-/media/CarnegieHall/Images/Visit/Neighborhood-Guide/Carnegie-Hall-night-exterior-Updated-21-22.jpg?fit=crop&crop=faces&w=1200&h=630"
@@ -1203,6 +1283,30 @@
     "checked": "2026-12-25",
     "image": ""
   },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D206958402": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D207226707": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D208957206": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D208965726": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D209421860": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
+  "https://www.frick.org/calendar?trumbaEmbed=view%3Devent%26eventid%3D215328630": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://www.google.com/search?q=Fatherland+Film+Society+of+Lincoln+Center+NYC": {
     "checked": "2026-12-30",
     "image": ""
@@ -1238,6 +1342,10 @@
   "https://www.instagram.com/tinyartssupply/p/Dg2ykAypXK8/": {
     "checked": "2026-12-18",
     "image": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/963143727_18143043359506589_3873026794468085136_n.jpg?stp=c429.0.1290.1289a_dst-jpg_e35_s640x640_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=lyUxvpb7B7QQ7kNvwG35p2H&_nc_oc=Adr9FiLPBlUiGUP2B22QS6h4e8-hf2SzZbgMoDez-oCJWeGDYMWljHcPUGQduyZEMrY&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&_nc_gid=E4ah2UqC1F-arhdJm5oUfQ&_nc_ss=7b70f&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXQoywckakJ7WlWv9xBgnMPn4BoMXCNpCFMRMcw97T-gA&oe=6B2B2682"
+  },
+  "https://www.joyce.org/performances/sekou-mcmiller-and-friends-7z58": {
+    "checked": "2027-01-02",
+    "image": ""
   },
   "https://www.katosakeworks.com/events/kfc-christmas-2026": {
     "checked": "2026-12-21",
@@ -1306,6 +1414,10 @@
   "https://www.meetup.com/nybackpackers/events/317258821/": {
     "checked": "2026-12-04",
     "image": "https://secure.meetupstatic.com/photos/event/6/e/7/e/600_537388286.jpeg"
+  },
+  "https://www.meetup.com/nycferments/events/317936288/": {
+    "checked": "2027-01-02",
+    "image": "https://secure.meetupstatic.com/photos/event/4/5/7/4/600_533177780.jpeg"
   },
   "https://www.meetup.com/the-great-outdoors-meetup-group/events/317286492/": {
     "checked": "2026-12-21",
@@ -1423,12 +1535,20 @@
     "checked": "2026-12-22",
     "image": ""
   },
+  "https://www.nycgovparks.org/events/2027/01/04/44th-annual-wreath-interpretations-at-the-arsenal-gallery": {
+    "checked": "2027-01-02",
+    "image": ""
+  },
   "https://www.nytransitmuseum.org/program/2026holidayrides/2026-12-13/": {
     "checked": "2026-12-13",
     "image": "https://www.nytransitmuseum.org/wp-content/uploads/2026/11/Holiday-Nostalgia-Train-Photo-courtesy-of-New-York-Transit-Museum--rotated.jpg"
   },
   "https://www.patchworkshow.com/patchwork-show/oakland/": {
     "checked": "2026-12-10",
+    "image": ""
+  },
+  "https://www.petescandystore.com/calendar/": {
+    "checked": "2027-01-02",
     "image": ""
   },
   "https://www.poetryproject.org/events/the-53rd-annual-new-year-s-day-marathon": {
@@ -1472,8 +1592,8 @@
     "image": "https://www.sapcenter.com/assets/img/20261109_SAP_Exterior-Slide-bcb7b72d47.jpg"
   },
   "https://www.sapcenter.com/events/detail/sharks-vs-kings-30": {
-    "checked": "2026-12-17",
-    "image": ""
+    "checked": "2027-01-01",
+    "image": "https://www.sapcenter.com/assets/img/SJS_26-27_WebGraphics_AllGames_1.1-d03748c714.png"
   },
   "https://www.sapcenter.com/events/detail/sharks-vs-kings-33": {
     "checked": "2026-12-28",
@@ -1531,6 +1651,10 @@
     "checked": "2026-12-15",
     "image": "https://townhall-assets.nyc3.digitaloceanspaces.com/wp-content/uploads/2023/12/192b_TTH_Header_UpcomingEvents.jpg"
   },
+  "https://www.thewarfieldtheatre.com/events/detail/1608390": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://www.ticketmaster.com/demetri-martin-standup-comedy-for-christmas-brooklyn-new-york-12-05-2026/event/300065590AF51614": {
     "checked": "2026-12-05",
     "image": ""
@@ -1545,6 +1669,10 @@
   },
   "https://www.ticketmaster.com/the-silver-lining-with-gianmarco-soresi-brooklyn-new-york-12-08-2026/event/30006509E41C50E6": {
     "checked": "2026-12-09",
+    "image": ""
+  },
+  "https://www.union-pool.com/calendar": {
+    "checked": "2027-01-02",
     "image": ""
   },
   "https://www.uptowngrandcentral.org/events/ewjwwg7nc57t7ex-mf5ln-6t8b3-3p75k": {
@@ -1634,6 +1762,10 @@
   "https://www.viewcy.com/event/the_5th_annual_medre": {
     "checked": "2026-12-26",
     "image": "https://www.viewcy.com/api/og/event/the_5th_annual_medre?v=snkmqp"
+  },
+  "https://www.viewcy.com/event/the_cody_sisters": {
+    "checked": "2027-01-01",
+    "image": "https://www.viewcy.com/api/og/event/the_cody_sisters?v=dphd07"
   },
   "https://www.viewcy.com/event/the_end_fxs": {
     "checked": "2026-12-29",

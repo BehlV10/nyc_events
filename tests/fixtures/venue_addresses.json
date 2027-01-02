@@ -3,6 +3,10 @@
     40.713036,
     -74.003463
   ],
+  "1 Centre St, New York, NY 10007": [
+    40.713036,
+    -74.003463
+  ],
   "1 E 161st St, Bronx, NY": [
     40.82882,
     -73.926474
@@ -58,6 +62,10 @@
   "10-40 45th Ave, Long Island City, NY": [
     40.74759,
     -73.950663
+  ],
+  "10-40 Jackson Ave, Long Island City, NY 11101": [
+    40.742096,
+    -73.953059
   ],
   "100 Greene St, Jersey City, NJ 07302": null,
   "100 Hinsdale Street, Brooklyn, NY": [
@@ -237,6 +245,10 @@
     40.719501,
     -73.988914
   ],
+  "113 W 24th St, New York, NY 10011": [
+    40.744094,
+    -73.992923
+  ],
   "1130 President St, Brooklyn, NY": [
     40.668085,
     -73.953254
@@ -298,6 +310,10 @@
     40.705092,
     -73.928951
   ],
+  "12 E 22nd St, New York, NY 10010": [
+    40.740083,
+    -73.98875
+  ],
   "12 St Marks Pl, New York, NY": [
     40.729008,
     -73.989313
@@ -357,6 +373,10 @@
   "1237 Flushing Ave, Brooklyn, NY": [
     40.708234,
     -73.923588
+  ],
+  "124 E 14th St, New York, NY 10003": [
+    40.733674,
+    -73.988766
   ],
   "124 S 3rd St, Brooklyn, NY": [
     40.712477,
@@ -490,10 +510,6 @@
     40.763883,
     -73.830072
   ],
-  "138 Bruckner Blvd, Bronx, NY 10454": [
-    40.80346,
-    -73.92063
-  ],
   "138 W 48th St, New York, NY": [
     40.759129,
     -73.983074
@@ -620,6 +636,7 @@
     -74.004364
   ],
   "150 Bay St, Jersey City, NJ 07302": null,
+  "150 E 76th St, New York, NY 10021": null,
   "150 First Avenue, East Village, New York, USA": [
     40.728197,
     -73.984416
@@ -640,10 +657,6 @@
   "1515 Broadway, New York, NY": [
     40.757925,
     -73.986425
-  ],
-  "1519 Decatur St, Queens, NY": [
-    40.693307,
-    -73.903348
   ],
   "152 Metropolitan Ave, Brooklyn, NY": [
     40.715874,
@@ -726,6 +739,7 @@
     40.697919,
     -73.905335
   ],
+  "165 2nd St, Brooklyn, NY 11231": null,
   "165 Newark Ave, Jersey City, NJ 07302": null,
   "165 W 26th St, New York, NY": [
     40.745956,
@@ -791,15 +805,24 @@
     40.736007,
     -74.001692
   ],
+  "179 N 6th St, Brooklyn, NY 11211": [
+    40.71686,
+    -73.957153
+  ],
   "18 Bleecker St, New York, NY": [
     40.72534,
     -73.993369
   ],
+  "18 Mt Morris Park W, New York, NY 10027": null,
   "18 W Houston St, New York, NY": [
     40.725916,
     -73.996984
   ],
   "180 Orchard St, New York, NY": [
+    40.721757,
+    -73.987937
+  ],
+  "180 Orchard St, New York, NY 10002": [
     40.721757,
     -73.987937
   ],
@@ -830,6 +853,10 @@
   "188 Prospect Park W, Brooklyn, NY": [
     40.661628,
     -73.979854
+  ],
+  "19 W 49th St, New York, NY": [
+    40.758458,
+    -73.978576
   ],
   "19-33 37th St, Queens, NY": [
     40.778304,
@@ -992,6 +1019,10 @@
     40.72258,
     -73.994388
   ],
+  "211 Water St, New York, NY 10038": [
+    40.707346,
+    -74.003387
+  ],
   "2113 Amsterdam Ave, New York, NY 10032": [
     40.837641,
     -73.938236
@@ -1004,9 +1035,17 @@
     40.776122,
     -73.954958
   ],
+  "213 Pinehurst Ave, New York, NY 10033": [
+    40.855155,
+    -73.937589
+  ],
   "214 Starr St, Brooklyn, NY": [
     40.704982,
     -73.922909
+  ],
+  "215 Centre St, New York, NY 10013": [
+    40.719457,
+    -73.999085
   ],
   "215 Chrystie St, New York, NY 10002": [
     40.723055,
@@ -1030,8 +1069,8 @@
   ],
   "218th St & Indian Rd, New York, NY": null,
   "219 Irving Ave, Brooklyn, NY": [
-    40.70102,
-    -73.91748
+    40.7011,
+    -73.917518
   ],
   "21A Clinton St, New York, NY": [
     40.720766,
@@ -1066,6 +1105,10 @@
     -73.989767
   ],
   "222 Jersey City Blvd, Jersey City, NJ 07305": null,
+  "222 Poillon Ave, Staten Island, NY 10312": [
+    40.530869,
+    -74.177781
+  ],
   "222 W Houston St, New York, NY": [
     40.7288,
     -74.00474
@@ -1216,6 +1259,10 @@
     40.764607,
     -73.98322
   ],
+  "2465 Atlantic Ave, Brooklyn, NY 11207": [
+    40.67622,
+    -73.903283
+  ],
   "247 Eldridge St, New York, NY 10002, US": [
     40.722837,
     -73.989766
@@ -1235,10 +1282,6 @@
   "2475 Amsterdam Avenue, New York, NY": [
     40.848989,
     -73.929842
-  ],
-  "249 Irving Ave, Brooklyn, NY": [
-    40.700427,
-    -73.916442
   ],
   "25 11th Ave, New York, NY": [
     40.74344,
@@ -1265,12 +1308,12 @@
     -73.913579
   ],
   "250 Bedford Park Blvd W, Bronx, NY": [
-    40.87088,
-    -73.886688
+    40.874614,
+    -73.892839
   ],
   "250 Bedford Park Blvd W, Bronx, NY 10468": [
-    40.87088,
-    -73.886688
+    40.874614,
+    -73.892839
   ],
   "250 W 26TH ST": null,
   "251 Bushwick Ave, Brooklyn, NY": [
@@ -1288,6 +1331,10 @@
   "2537 Broadway, New York, NY": [
     40.793907,
     -73.972888
+  ],
+  "254 36th St, Brooklyn, NY 11232": [
+    40.65623,
+    -74.007951
   ],
   "254 W 29th St, New York, NY": [
     40.748694,
@@ -1309,6 +1356,7 @@
     40.702008,
     -73.929952
   ],
+  "26 Scott Ave, Brooklyn, NY 11237": null,
   "260 Meserole St, Brooklyn, NY": [
     40.708294,
     -73.937971
@@ -1458,6 +1506,7 @@
     40.711592,
     -73.93696
   ],
+  "307 Meeker Ave, Brooklyn, NY 11211": null,
   "308 Bedford Ave, Brooklyn, NY": [
     40.713893,
     -73.961949
@@ -1474,6 +1523,7 @@
     40.707255,
     -73.953754
   ],
+  "31-01 31st St, Astoria, NY 11106": null,
   "31-19 Newtown Ave, Astoria, NY 11102": [
     40.767256,
     -73.920254
@@ -1489,6 +1539,10 @@
   "310 Lenox Ave, New York, NY": [
     40.808106,
     -73.944763
+  ],
+  "310 W Broadway, New York, NY 10013": [
+    40.722061,
+    -74.00452
   ],
   "311 West 34th Street, New York, NY": [
     40.752938,
@@ -1547,10 +1601,6 @@
     40.76162,
     -73.924
   ],
-  "321 E 73rd St, New York, NY": [
-    40.769134,
-    -73.956429
-  ],
   "321 E 73rd St, New York, NY 10021": [
     40.769134,
     -73.956429
@@ -1577,10 +1627,6 @@
     -73.956904
   ],
   "324 Grand St": null,
-  "324 Grand St, New York, NY": [
-    40.717284,
-    -73.990374
-  ],
   "325 Franklin Ave, Brooklyn, NY": [
     40.688309,
     -73.956821
@@ -1604,10 +1650,6 @@
   "33-68 Farrington St, Flushing, NY": [
     40.764775,
     -73.832338
-  ],
-  "3302 Avenue U, Brooklyn, NY": [
-    40.604097,
-    -73.930579
   ],
   "333 Court St, Brooklyn, NY": [
     40.682731,
@@ -1729,6 +1771,10 @@
     40.757778,
     -73.992548
   ],
+  "359 Meserole St, Brooklyn, NY 11206": [
+    40.709394,
+    -73.933336
+  ],
   "36-01 35th Ave, Queens, NY": [
     40.756305,
     -73.923916
@@ -1778,6 +1824,10 @@
     40.667744,
     -73.9839
   ],
+  "377 Beach 92nd St, Rockaway Beach, NY 11693": [
+    40.589137,
+    -73.817141
+  ],
   "37th Rd & 74th St, Queens, NY": null,
   "38-04 Broadway, Astoria, NY": [
     40.759054,
@@ -1811,6 +1861,10 @@
     40.711144,
     -73.966355
   ],
+  "3964 10th Ave, New York, NY 10034": [
+    40.867349,
+    -73.91724
+  ],
   "4 Berry Street, Brooklyn, NY": [
     40.722477,
     -73.955254
@@ -1824,6 +1878,10 @@
     -73.935002
   ],
   "4-09 47th Rd, Queens, NY": null,
+  "40 10th Ave, New York, NY 10014": [
+    40.741608,
+    -74.008216
+  ],
   "40 Bogart St, Brooklyn, NY": [
     40.704961,
     -73.93291
@@ -1831,10 +1889,6 @@
   "40 Lincoln Center Plaza, New York, NY": [
     40.77355,
     -73.9845
-  ],
-  "40-13 30th Ave, Queens, NY": [
-    40.76384,
-    -73.914302
   ],
   "40-18 Queens Blvd, Sunnyside, NY 11104": [
     40.743331,
@@ -1851,6 +1905,10 @@
   "407 W 15th St, New York, NY": [
     40.742563,
     -74.006051
+  ],
+  "407 W 43rd St, New York, NY 10036": [
+    40.759525,
+    -73.992557
   ],
   "408 12th Ave, New York, NY": [
     40.75773,
@@ -2153,8 +2211,8 @@
     -73.996746
   ],
   "50 Bowery, New York, NY": [
-    40.71592,
-    -73.99677
+    40.715969,
+    -73.996746
   ],
   "500 8th Ave, New York, NY": [
     40.753034,
@@ -2190,6 +2248,10 @@
     40.722338,
     -73.959266
   ],
+  "51 W 14th St, New York, NY 10011": [
+    40.737246,
+    -73.995865
+  ],
   "510 E 11th St, New York, NY": [
     40.72805,
     -73.981259
@@ -2197,6 +2259,10 @@
   "511 W 54th St, New York, NY": [
     40.767665,
     -73.990498
+  ],
+  "512 W 42nd St, New York, NY 10036": [
+    40.759661,
+    -73.996632
   ],
   "514 Union St, Brooklyn, NY": [
     40.678538,
@@ -2272,6 +2338,7 @@
     40.682681,
     -73.979125
   ],
+  "55 Anchorage Pl, Brooklyn, NY 11201": null,
   "55 Bethune St, New York, NY": [
     40.736503,
     -74.008655
@@ -2288,11 +2355,19 @@
     40.703638,
     -73.991651
   ],
+  "551 Fort Washington Ave, New York, NY 10033": [
+    40.853642,
+    -73.937665
+  ],
   "552 Grandview Ave, Queens, NY": [
     40.709075,
     -73.907053
   ],
   "555 Washington Blvd, Jersey City, NJ 07310": null,
+  "558 Broadway, New York, NY": [
+    40.723682,
+    -73.997633
+  ],
   "559 Lorimer St, Brooklyn, NY 11211": [
     40.713629,
     -73.949497
@@ -2579,10 +2654,15 @@
     40.7198,
     -73.961331
   ],
+  "70 Satterlee St, Staten Island, NY 10307": [
+    40.505536,
+    -74.254207
+  ],
   "70 Scott Ave Brooklyn, NY 11237": [
     40.709868,
     -73.922411
   ],
+  "70-11 60th St, Ridgewood, NY 11385": null,
   "702 Union St, Brooklyn, NY": [
     40.675996,
     -73.980133
@@ -2817,6 +2897,14 @@
     40.705523,
     -74.001567
   ],
+  "890 Broadway, New York, NY 10003": [
+    40.738551,
+    -73.989491
+  ],
+  "895 Broadway, Brooklyn, NY 11206": [
+    40.698133,
+    -73.936878
+  ],
   "895 Shore Rd, Bronx, NY 10464": [
     40.871777,
     -73.805586
@@ -2997,6 +3085,7 @@
   "E 7th St to E 10th St, New York, NY": null,
   "East 3rd Street, New York, NY": null,
   "East End Ave & E 86th St, New York, NY": null,
+  "Emily Warren Roebling Plaza, Brooklyn, NY 11201": null,
   "Flatiron Public Plaza, New York, NY": null,
   "Flushing Meadows Corona Park, Queens, NY": null,
   "Forest Park Drive, Queens, NY": null,
@@ -3030,10 +3119,15 @@
   "Times Square & Broadway, New York, NY": null,
   "Union Square W & E 17th St, New York, NY": null,
   "Vanderbilt Ave, Brooklyn, NY": null,
+  "W 52nd St & 11th Ave, New York, NY 10019": null,
   "Washington Square Park, New York, NY": null,
   "Webster Ave & E 233rd St, Bronx, NY 10470": null,
   "Windmuller Park, 52-40 39th Dr, Queens, NY": [
     40.746704,
     -73.910645
+  ],
+  "3302 Avenue U, Brooklyn, NY": [
+    40.604097,
+    -73.930579
   ]
 }

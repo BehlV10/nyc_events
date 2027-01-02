@@ -3613,6 +3613,27 @@
    "name": "New York Modular Society",
    "category": "music",
    "added": "2026-12-30"
+  },
+  {
+   "id": "30858601651",
+   "kind": "organizer",
+   "name": "The Comedy Dungeon at The Local NY (Eventbrite)",
+   "category": "comedy",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "33189204465",
+   "kind": "organizer",
+   "name": "Jabberjaw Comedy (Eventbrite)",
+   "category": "comedy",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "85804535553",
+   "kind": "organizer",
+   "name": "Pop Shop Comedy (Eventbrite)",
+   "category": "comedy",
+   "added": "2027-01-01"
   }
  ],
  "excluded": [

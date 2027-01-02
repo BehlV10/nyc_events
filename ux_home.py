@@ -60,10 +60,42 @@ def _postings(ids):
     return ",".join(out)
 
 
+def _one(w):
+    """games -> game, so "board games" and "board game" are one phrase. HOME_JS uxOne matches this."""
+    return w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+
+
+MIN_PHRASE_TITLES = 3   # a pair of words in fewer titles than this isn't a phrase people search for
+
+
+def _pairs(text):
+    ws = words(text)
+    return {f"={_one(a)} {_one(b)}" for a, b in zip(ws, ws[1:]) if len(a) > 1 and len(b) > 1 and not {a, b} & STOP_WORDS}
+
+
+def phrase_rows(cards):
+    """{"=board game": ([events with it in the title], [events with it only in the description])} for the two-word
+    phrases that several titles use. "Not a book club" doesn't count as one."""
+    titles, uses = [], {}
+    for c in cards:
+        name = (c.get("names") or [""])[0] or ""
+        titles.append(_pairs(name))
+        for p in titles[-1]:
+            uses.setdefault(p, set()).add(name)
+    known = {p for p, names in uses.items() if len(names) >= MIN_PHRASE_TITLES}
+    main, more = {}, {}
+    for n, c in enumerate(cards):
+        for p in titles[n] & known:
+            main.setdefault(p, []).append(n)
+        for p in (_pairs(re.sub(r"(?i)\bnot an? \w+", " a ", c.get("more") or "")) & known) - titles[n]:
+            more.setdefault(p, []).append(n)
+    return {p: (main.get(p, []), more.get(p, [])) for p in known}   # with none in a description too: the page must know it's a phrase
+
+
 def build_search_index(days):
     """days: [(iso date, [{"main": str, "more": str, "flags": [..], "names": [..]}, ...])], cards in page order.
     Line 1 lists the days as "date:count"; then one line per word: word, tab, events with it in the
-    title, venue, area or category, tab, events with it only in the description. Last come the names people
+    title, venue, area or category, tab, events with it only in the description. Two-word phrases ("=board game") have lines of the same kind. Last come the names people
     type as one word ("~sidequest 4": near_words.rows)."""
     main, more, n = {}, {}, 0
     for _iso, cards in days:
@@ -76,24 +108,12 @@ def build_search_index(days):
                 more.setdefault(w, []).append(n)
             n += 1
     lines = [" ".join(f"{iso}:{len(cards)}" for iso, cards in days)]
+    for p, (in_title, in_desc) in phrase_rows([c for _iso, cards in days for c in cards]).items():
+        main[p], more[p] = in_title, in_desc
     for w in sorted(set(main) | set(more)):
         lines.append(f"{w}\t{_postings(main.get(w, []))}\t{_postings(more.get(w, []))}")
     lines += [f"{key}\t{_postings(ids)}\t" for key, ids in near_words.rows([c for _iso, cards in days for c in cards], words, set(main))]
     return "\n".join(lines)
-
-
-_MONEY_RE = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)")
-
-
-def lowest_price(price, free_kind=None):
-    """The cheapest way in, in dollars (0 = free), or None when the listing gives no price."""
-    if free_kind:
-        return 0
-    text = str(price or "")
-    nums = [float(m.replace(",", "")) for m in _MONEY_RE.findall(text)]
-    if not nums and re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", text):
-        nums = [float(text)]
-    return min(nums) if nums else None
 
 
 def mark_repeat_shows(events, prefix):
@@ -271,7 +291,7 @@ HOME_CSS = r"""
     .sheet-view .view-btn { padding:0 4px; min-height:44px; justify-content:center; }
     .sheet-view .view-actions, .sheet-view .sheet-row { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
     .sheet-view .view-actions button, .sheet-view .sheet-row button { display:inline-flex; align-items:center; justify-content:center; flex:1 1 auto; white-space:nowrap; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:0 14px; }
-    .sheet-view .sheet-row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:10px; }
+    .sheet-view .sheet-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:10px; }
     .sheet-view .sheet-row button { padding:0 4px; font-size:13px; }
     .sheet-view .sheet-row .chip-icon { display:none; }
     .sheet-view .time-quick { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }
@@ -520,7 +540,7 @@ HOME_JS = event_panel.JS + r"""
       if (!max) return null;
       let best = null, score = Infinity;
       uxIndex.words.forEach((w, i) => {
-        if (w[0] === ':' || w[0] === '~' || w.length < 3) return;
+        if (w[0] === ':' || w[0] === '~' || w[0] === '=' || w.length < 3) return;
         const d = uxDistance(word, w, max);
         if (d > max) return;
         const s = d * 1e6 + (w[0] === word[0] ? 0 : 5e5) - Math.min(uxIndex.rows[i][1].length, 4e5);
@@ -560,6 +580,21 @@ HOME_JS = event_panel.JS + r"""
         },
       };
     }
+    const uxOne = w => (w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w);
+    // Events with the two words side by side, or null when it isn't a phrase the index knows (ux_home.py phrase_rows)
+    function uxPhrase(a, b) {
+      const { words, rows, total } = uxIndex, key = '=' + uxOne(a) + ' ' + uxOne(b);
+      let lo = 0, hi = words.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (words[mid] < key) lo = mid + 1; else hi = mid; }
+      if (words[lo] !== key) return null;
+      const hit = new Uint8Array(total);
+      uxMark(rows[lo][1], 2, hit);
+      uxMark(rows[lo][2], 1, hit);
+      return hit;
+    }
+    // strong: every word is in the title, venue, area or category, or the description has it as typed: the whole word
+    // ("drag", not "dragon"), and a known phrase side by side ("book club", not "book your club table"). weak: the rest.
+    // "free" in a description is often a free drink or free before 11, and the Free filter knows better.
     function uxLookup(query, narrow) {
       const used = [], fixed = [];
       const found = query.map((w, i) => uxBoth(uxFind(w, i === query.length - 1) || uxFind(w, true), uxSplit(w, 4)));
@@ -572,6 +607,10 @@ HOME_JS = event_panel.JS + r"""
       };
       query.slice(1).forEach((w, i) => joint([query[i], w], i, i + 1, i + 2 === query.length));
       joint(uxWords(searchInput.value).filter((w, i) => i || !UX_STOP.has(w)), 0, query.length - 1, true);
+      query.slice(1).forEach((w, i) => {   // "board games" finds "Board Game Night"
+        const set = uxPhrase(query[i], w);
+        if (set) { found[i] = uxBoth(found[i], set); found[i + 1] = uxBoth(found[i + 1], set); }
+      });
       const sets = query.map((w, i) => {
         let set = found[i] || uxSplit(w, 2) || (w.length > 6 && w.startsWith('the') && (uxSplit(w.slice(3), 4) || uxFind(w.slice(3), false)));
         if (!set) {
@@ -589,15 +628,23 @@ HOME_JS = event_panel.JS + r"""
       if (freeOnlyChk && freeOnlyChk.checked) flags.push(':free');
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) flags.push(':lgbtq');
       if (picksOnlyChk && picksOnlyChk.checked) flags.push(':pick');
-      if (uxUnder20) flags.push(':under20');
       flags.forEach(f => sets.push(uxFind(f, false)));
       sets.push(...narrow.sets());
-      const strong = [], weak = [];
+      const strong = [], weak = [], whole = used.map(w => uxFind(w, false)), pairs = used.slice(1).map((w, i) => uxPhrase(used[i], w));
+      const asTyped = id => {
+        let alone = 0;
+        return used.every((w, i) => {
+          if (sets[i][id] === 2) return true;
+          const beside = [pairs[i - 1], pairs[i]].filter(Boolean);
+          if (beside.length) return beside.some(p => p[id]);
+          return w !== 'free' && !!whole[i] && !!whole[i][id] && ++alone < 2;
+        });
+      };
       if (sets.every(Boolean)) {
         for (let id = 0; id < uxIndex.total; id++) {
           let min = 2;
           for (const s of sets) if (s[id] < min) { min = s[id]; if (!min) break; }
-          if (min === 2) strong.push(id); else if (min === 1) weak.push(id);
+          if (min === 2 || (min === 1 && asTyped(id))) strong.push(id); else if (min === 1) weak.push(id);
         }
       }
       return { used, fixed, strong, weak };
@@ -694,7 +741,7 @@ HOME_JS = event_panel.JS + r"""
         + (narrow.key ? `Every date${narrow.where ? ` in ${escapeHTML(narrow.where)}` : ''}${narrow.kinds ? `, only ${escapeHTML(narrow.kinds)}` : ''}${total ? `, on ${plural(byDay.length, 'date')}` : ''}. <button type="button" class="tag-btn clear" id="search-everywhere">Search all areas and categories</button> `
           : total ? `Every date, area and category, on ${plural(byDay.length, 'date')}. ` : 'Try fewer words, or a venue or neighborhood name. ')
         + (timeFrom !== null || timeTo !== null || [venueBoxes, recurBoxes].some(l => Array.from(l).some(b => !b.checked)) ? 'Venue, hours and repeat filters only work with “Only this view”. ' : '')
-        + (extra ? `<button type="button" class="tag-btn clear" id="search-loose">Include ${res.weak.length.toLocaleString()} that only mention it in the description</button>` : '');
+        + (extra ? `<button type="button" class="tag-btn clear" id="search-loose">Show ${plural(res.weak.length, 'looser match').replace(/hs$/, 'hes')}</button>` : '');
       head.appendChild(note);
       frag.appendChild(head);
       shown.forEach((d, i) => {
@@ -985,7 +1032,6 @@ HOME_JS = event_panel.JS + r"""
       const q = searchInput.value.trim();
       if (q) add(`“${q}”`, () => { searchInput.value = ''; });
       if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free', () => { freeOnlyChk.checked = false; });
-      if (!wide && uxUnder20) add('Under $20', () => { uxUnder20 = false; });
       if (picksOnlyChk && picksOnlyChk.checked) add('Highlights', () => { picksOnlyChk.checked = false; });
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) add('LGBTQ+', () => { lgbtqOnlyChk.checked = false; });
       if (skipSoldoutChk && !skipSoldoutChk.checked) add('Sold-out shown', () => { skipSoldoutChk.checked = true; });
@@ -1065,7 +1111,7 @@ HOME_JS = event_panel.JS + r"""
       const today = document.querySelector('[data-when="today"]');
       if (today) today.textContent = uxHour(Date.now()) >= 17 ? 'Tonight' : 'Today';
       [['quick-free', freeOnlyChk && freeOnlyChk.checked], ['quick-picks', picksOnlyChk && picksOnlyChk.checked],
-       ['quick-lgbtq', lgbtqOnlyChk && lgbtqOnlyChk.checked], ['quick-under20', uxUnder20]].forEach(([id, on]) => uxEl(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
+       ['quick-lgbtq', lgbtqOnlyChk && lgbtqOnlyChk.checked]].forEach(([id, on]) => uxEl(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
       uxEl('area-label').textContent = uxAreaLabel();
       subareaBar.classList.toggle('has-chips', !!subareaBar.innerHTML && !!renderedSubareaCity);
       uxEl('btn-view-list').classList.toggle('active', !nearMeActive && !uxByTime);
@@ -1090,7 +1136,6 @@ HOME_JS = event_panel.JS + r"""
     uxFlip('quick-free', freeOnlyChk);
     uxFlip('quick-picks', picksOnlyChk);
     uxFlip('quick-lgbtq', lgbtqOnlyChk);
-    uxEl('quick-under20').addEventListener('click', () => { uxUnder20 = !uxUnder20; apply(); });
     uxEl('btn-by-time').addEventListener('click', () => uxSetOrder(true));
     uxEl('btn-view-list').addEventListener('click', () => { if (uxByTime) uxSetOrder(false); });
     uxEl('area-toggle').addEventListener('click', e => {
@@ -1151,7 +1196,6 @@ HOME_JS = event_panel.JS + r"""
         const row = uxSheet.querySelector('.sheet-row');
         move(document.querySelector('.home-bar [data-when="week"]'), row);
         move(uxEl('timeframe-toggle-btn'), row);
-        move(uxEl('quick-under20'), row);
         move(customTimeRangeDiv, uxSheet);
         uxSheet.querySelector('h3').after(uxSheetSort);
         move(document.querySelector('main > .view-switch-bar'), uxSheetSort);
@@ -1330,11 +1374,6 @@ HOME_JS = event_panel.JS + r"""
       uxHotPin(key);
     });
 """
-
-
-def price_attr(price, free_kind):
-    low = lowest_price(price, free_kind)
-    return "" if low is None else f' data-price="{low:g}"'
 
 
 def weekend_dates(day):

@@ -83,8 +83,10 @@ from scrapers import (  # noqa: E402
     _venue_from_title_or_at,
     drop_overlapping_shifted_ends,
 )
-from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
-from venues_geo import _named_borough, resolve_event_geo
+from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_mario_film, is_mario_game, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
+import sys
+import place_guard
+from venues_geo import _named_borough, resolve_event_geo, stale_address, ticket_town
 from markets_hub import (
     is_market,
     is_vendor_festival,
@@ -147,7 +149,7 @@ CITY_RULES = [
         "wave hill", "woodlawn", "bronx brewery",
         "lehman center for the performing arts", "lehman center", "lehman college",
         "clinton hall bronx", "the bronx", "south bronx", "riverdale", "concourse",
-        "fordham", "pelham", "mott haven", "city island", "bronx",
+        "fordham", "pelham", "mott haven", "city island", "co-op city", "bronx",
     )),
     ("staten_island", (
         "snug harbor", "st. george theatre", "richmond county bank", "richmond county",
@@ -155,6 +157,7 @@ CITY_RULES = [
         "staten island", "st. george", "tompkinsville", "new brighton",
     )),
     ("brooklyn", (
+        "bk",   # "Roof Terrace BK"
         "brooklyn bowl", "elsewhere", "good room", "public records",
         "the bell house", "bell house", "littlefield", "music hall of williamsburg",
         "brooklyn steel", "warsaw", "brooklyn museum", "bric", "brooklyn flea",
@@ -311,7 +314,7 @@ _EXTRA_CITY_NEEDLES = {
                  "mccarren", "domino park", "bargemusic", "fort greene park", "sunset park", "kaiser park", "floyd bennett"),
     "queens": ("forest park", "alley pond", "cunningham park", "kissena", "fort totten", "juniper valley",
                "baisley", "rockaway beach", "jacob riis", "astoria park", "gantry plaza"),
-    "bronx": ("van cortlandt", "crotona", "orchard beach", "soundview", "pelham bay", "ferry point",
+    "bronx": ("mill pond park", "van cortlandt", "crotona", "orchard beach", "soundview", "pelham bay", "ferry point",
               "bronx park", "st. mary's park", "claremont park", "starlight park", "concrete plant park"),
     "staten_island": ("greenbelt", "high rock", "clove lakes", "great kills", "wolfe's pond", "wolfes pond",
                       "tottenville", "silver lake park", "conference house", "freshkills", "fresh kills",
@@ -504,6 +507,8 @@ _UPSTATE_ZIP_RE = re.compile(r"\b(?:NY|New York),?\s+1[2-4]\d{3}(?:-\d{4})?(?=\s
 
 
 def _upstate_ny_address(e):
+    if re.search(r"(?i)\bfisher center at bard\b|\bannandale-on-hudson\b", f"{e.get('venue') or ''} {e.get('address') or ''}"):
+        return True   # The Orchestra Now's home hall, two hours north; its New York City concerts stay
     return bool(_UPSTATE_ZIP_RE.search(f"{e.get('address') or ''}\n{e.get('venue') or ''}\n{e.get('location') or ''}"))
 
 
@@ -543,6 +548,12 @@ _TITLE_OUTSIDE_RE = re.compile(r"(?i),\s*(?:nj|ct)\b|\bnew jersey\b(?!\s+devils)
                                r"^(?:jersey city|hoboken|newark|paramus|white plains|yonkers|new rochelle)\b(?=.*\b(?:crawl|party|speed dating|singles)\b)")
 
 
+# A listing with no address, at a venue nobody has placed: the ticket link or the title is all that says where.
+# ".../alanis-morissette-atlantic-city-new-jersey-01-02-2027/event/...", "First Dance, Newark", "NJ's #1 Sunday Night Party"
+_URL_OUTSIDE_RE = re.compile(r"ticketmaster\.com/\S*-(?:new-jersey|connecticut|pennsylvania)-\d\d-\d\d-\d{4}/|resy\.com/cities/[a-z-]+-(?:nj|ct)/")
+_TITLE_JERSEY_RE = re.compile(r"(?i)\b(?:newark|hoboken|montclair|paterson|jersey city)\b(?! (?:ave|avenue|st|street)\b)|\bin jersey\b|\bnj['’]s\b")
+
+
 def _known_nyc_address(geo):
     """True when the pin came with its own street address and is inside the five boroughs."""
     return bool(geo and re.match(r"\s*\d", geo.get("address") or "") and not _is_tristate(geo["address"])
@@ -553,6 +564,9 @@ def _event_city(venue, source, geo=None, event=None):
     # "New Jersey Spiked Shoe Festival" at the Armory, or a team "vs ..., NJ" on its Bronx court, is in New York:
     # a street address or ZIP in the city beats the town a title names.
     if event and _TITLE_OUTSIDE_RE.search(event.get("name") or "") and not _known_nyc_address(geo):
+        return "other"
+    if event and not geo and not re.search(r"\d", event.get("address") or "") \
+            and (_URL_OUTSIDE_RE.search(event.get("url") or "") or _TITLE_JERSEY_RE.search(event.get("name") or "")):
         return "other"
     return _event_city_inner(venue, source, geo, event)
 
@@ -653,7 +667,7 @@ def _says_new_york_place(venue, source, event):
     if (event or {}).get("address"):
         return True
     feed = (source or (event or {}).get("_source_venue") or "").strip().lower()
-    if not v or v == feed and (v in _AGGREGATOR_SOURCE_NAMES or v == "posh nyc" or _MISDATED_AGGREGATOR_RE.match(v)):
+    if not v or v == "nyc parks" or v == feed and (v in _AGGREGATOR_SOURCE_NAMES or v == "posh nyc" or _MISDATED_AGGREGATOR_RE.match(v)):
         return False
     if re.match(r"(?:tba|tbd)\b|(?:secre\w* )?location\b|(?:addy|address)\b", v):
         return False
@@ -2055,6 +2069,11 @@ def _names_another(e1, e2):
         venue = _venue_words(e1) | _venue_words(e2)
         a, b = (_distinctive_words(_MONTH_RE.sub(" ", r), venue) - _OCCASION_WORDS - _STEP4_STOPWORDS for r in (rest1, rest2))
         if a and b and not any(near_copies._close(x, y) for x in a for y in b):
+            return True
+    # One class in two places: "Day Camp (Manhattan)" / "Day Camp (DUMBO)". Pins too, as "Chelsea" is in "Manhattan"
+    if w1 & _hood_words() and w2 & _hood_words() and not w1 & w2 & _hood_words():
+        g1, g2 = _cached_geo(e1), _cached_geo(e2)
+        if g1 and g2 and max(abs(g1["lat"] - g2["lat"]), abs(g1["lng"] - g2["lng"])) > 0.01:
             return True
     if all(_BOAT_RE.search(n) for n in (n1, n2)):   # one pier, several boats: "Sundancer Yacht" / "Harmony Yacht"
         a, b = (_distinctive_words(near_copies.fold(re.sub(r"(?i)^.*?\bpresents?\b", "", n))) - _PARTY_PLACE_WORDS - _BOAT_WORDS for n in (n1, n2))
@@ -4288,6 +4307,11 @@ def group_by_date(results, include_film_only=False):
             if is_placeholder_or_closed_event(e.get("name")) or is_closed_show(e.get("venue")) or is_standing_exhibit(e):
                 continue
             put_at_named_club(e)   # here too, for listings saved before this was known
+            if stale_address((e.get("venue") or "").strip().lower(), e.get("address")):
+                for k in ("address", "lat", "lng"):   # the venue has moved: its own pin says where
+                    e.pop(k, None)
+            if not e.get("address") and not e.get("lat") and (town := ticket_town(e.get("url"))):
+                e["address"] = town   # "The Paramount" in Huntington is not the Brooklyn Paramount
             if is_early_nye_promo(e.get("name"), e.get("date")):
                 continue
             if "fever" in (r.get("venue") or "").lower() and (_FEVER_ATTRACTION_RE.search(e.get("name") or "") or ("T05:00:00" in (e.get("date") or "") and "candlelight" not in (e.get("name") or "").lower())):
@@ -4374,6 +4398,10 @@ def group_by_date(results, include_film_only=False):
                 entry["category"] = "cruises"
             elif is_dropin_dance_class(e.get("name"), entry["category"], r.get("venue") or ""):
                 entry["category"] = "dance class"
+            if is_mario_game(entry.get("name")):   # last: a kids' or paint night with Mario Kart is still a game night
+                entry["category"] = "gaming"
+            elif is_mario_film(entry.get("name")):   # the 1993 movie, listed by a comedy club
+                entry["category"] = "film"
             raw = e.get("date")
             key = None
             if raw:
@@ -4433,7 +4461,11 @@ def group_by_date(results, include_film_only=False):
         showings = [e for e in events if e.get("film_only")]
         events = [e for e in events if not e.get("film_only")]
         # Merging can give a listing a real time, so the day's final order is set afterwards.
-        buckets[date_key] = sorted(_merge_duplicates(events, word_freq) + showings, key=_day_order)
+        before = place_guard.places_before(events, resolve_event_geo)
+        merged = _merge_duplicates(events, word_freq)
+        for name, venue in place_guard.keep_own_places(merged, before, resolve_event_geo, _MEMO_KEYS):
+            print(f"  place kept: {name} stays at {venue}", file=sys.stderr)
+        buckets[date_key] = sorted(merged + showings, key=_day_order)
     _drop_allevents_off_nights(buckets)
     _collapse_promoter_repeats(buckets)
     _mark_regular_cinema_runs(buckets)
@@ -4912,7 +4944,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
         # page can derive (subarea name, HH:MM) is repeated per event: deferred days are ~17k <li>s.
         flag_attrs = (' data-soldout="true"' if avail else "") + hl_attr + (' data-free="true"' if free_flag == "true" else "") + (' data-lgbtq="true"' if is_lgbtq_event(e) else "")
-        flag_attrs += ux_home.price_attr(eff_price, free_kind)
         if e.get("_show_id"):
             flag_attrs += f' data-show="{e["_show_id"]}"'
         if page_slugs:
@@ -4936,7 +4967,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             "more": desc,
             "names": [raw_title, venue, sub_name],
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", "data-lgbtq" in flag_attrs),
-                                      ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs),
                                       # what the area and category filters look for (HOME_JS uxNarrow)
                                       (f"c-{city}", city), (f"s-{sub_slug}", sub_slug), ("b-" + "-".join(ux_home.words(bucket)), bucket),
                                       (f"g-{genre}", genre), (f"k-{cat}", bucket == "Arts & culture")) if on],
@@ -5948,7 +5978,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
   .city-swatch {{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }}
   .free-toggle {{ display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--green); user-select: none; }}
   .free-toggle input {{ accent-color: var(--green); width: 14px; height: 14px; cursor: pointer; margin: 0; }}
-  .lgbtq-toggle {{ display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: #a855f7; user-select: none; }}
+  .lgbtq-toggle {{ display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--fg); user-select: none; }}
   .lgbtq-toggle input {{ accent-color: #a855f7; width: 14px; height: 14px; cursor: pointer; margin: 0; }}
 
   /* Search Box */
@@ -8510,7 +8540,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span id="area-label">Area</span> ▾</button>
           <button type="button" class="quick-btn only-phone" id="mobile-filter-toggle">Filters <span id="mobile-filter-badge" class="count"></span></button>
           <button type="button" class="quick-btn" id="quick-free" aria-pressed="false">Free</button>
-          <button type="button" class="quick-btn" id="quick-under20" aria-pressed="false" title="Free, or from under $20. Events with no listed price are left out.">Under $20</button>
           <button type="button" class="quick-btn" id="quick-picks" aria-pressed="false">Highlights</button>
           <button type="button" class="quick-btn" id="quick-lgbtq" aria-pressed="false">LGBTQ+</button>
         </div>
@@ -8965,7 +8994,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     let timeTo = null;
     let timeFilter = 'today';
     let uxViewOnly = false;   // search inside the current view instead of every date
-    let uxUnder20 = false;
     let uxLastNightOpen = false;   // after midnight: last night's list unfolded (ux_home.py uxFoldLastNight)
     let uxByTime = false;     // one list in start-time order instead of borough and category
     const UX_PREFIX = '{storage_prefix}';
@@ -10138,7 +10166,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const showsSoldout = skipSoldoutChk && !skipSoldoutChk.checked;
       const isTimeFiltered = (timeFrom !== null || timeTo !== null);
       const isGenreFiltered = Array.from(genreBoxes).some(b => !b.checked) || Array.from(artsBoxes).some(b => !b.checked);
-      const isFiltered = uxUnder20 || isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || isPicks || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
+      const isFiltered = isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || isPicks || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
 
 
       const resetBar = document.getElementById('reset-filters-bar');
@@ -10193,7 +10221,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (freeOnlyChk && freeOnlyChk.checked) params.set('free', '1');
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) params.set('lgbtq', '1');
       if (picksOnlyChk && picksOnlyChk.checked) params.set('picks', '1');
-      if (uxUnder20) params.set('price', '20');
       if (uxByTime) params.set('order', 'time');
       if (q && uxViewOnly) params.set('scope', 'view');
       if (skipSoldoutChk && !skipSoldoutChk.checked) params.set('soldout', '1');
@@ -10238,7 +10265,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if ((params.get('free') === '1' || params.get('free') === '2') && freeOnlyChk) freeOnlyChk.checked = true;
         if (params.get('lgbtq') === '1' && lgbtqOnlyChk) lgbtqOnlyChk.checked = true;
         if (params.get('picks') === '1' && picksOnlyChk) picksOnlyChk.checked = true;
-        uxUnder20 = params.get('price') === '20';
         uxByTime = params.get('order') === 'time';
         uxViewOnly = params.get('scope') === 'view';
         if (params.get('soldout') === '1' && skipSoldoutChk) skipSoldoutChk.checked = false;
@@ -10535,7 +10561,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   hasAltTime: !!li.querySelector('.when-alt, .also-on'),
                   chip: null,
                   wt: false,
-                  price: li.dataset.price === undefined ? null : parseFloat(li.dataset.price),
                   show: li.dataset.show || '',
                   text: null,
                   hidden: li.classList.contains('hidden'),
@@ -10553,7 +10578,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               const soldoutOk = !skipSoldout || !m.soldout;
               const starOk = !starredOnly || starredEvents.has(eventKey(li));
               const searchOk = !searchWords.length || uxCardMatches(li, m, searchWords);
-              const priceOk = !uxUnder20 || (m.price !== null && m.price < 20);
 
               let todOk = true;
               if (timeFrom !== null || timeTo !== null) {{
@@ -10585,7 +10609,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               }}
 
               const genreOk = genreOkFor(m.bucket, m.genre, m.cat);
-              let isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
+              let isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
               if (isVisible && m.show && !starredOnly) {{
                 const first = shows.get(m.show);
                 if (first && uxStarted(first.li) && !uxStarted(li)) {{
@@ -10797,9 +10821,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             const picksOk = !picksOnly || li.dataset.highlight === 'true';
             const soldoutOk = !skipSoldout || li.dataset.soldout !== 'true';
             const searchOk = !searchWords.length || uxCardMatches(li, {{}}, searchWords);
-            const priceOk = !uxUnder20 || (li.dataset.price !== undefined && parseFloat(li.dataset.price) < 20);
             const genreOk = genreOkFor(li.dataset.bucket, li.dataset.genre, li.dataset.cat);
-            const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk;
+            const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk;
             li.classList.toggle('hidden', !isVisible);
             if (isVisible) onView++;
           }});
@@ -11139,7 +11162,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (picksOnlyChk) picksOnlyChk.checked = false;
       if (skipSoldoutChk) skipSoldoutChk.checked = true;
       starredOnly = false;
-      uxUnder20 = false;
       uxViewOnly = false;
       clearRange();
       timeFrom = null;
