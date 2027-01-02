@@ -1,7 +1,7 @@
 """One quiet map background for the site's maps, and the same few calls whichever way it is drawn.
 
-The background is OpenFreeMap (OpenStreetMap's data in plain light and dark styles, no key, no limit on views), drawn by
-MapLibre, which needs WebGL. OpenFreeMap promises no uptime, so there is a backup: when a browser has no WebGL, or the
+The background is OpenFreeMap (OpenStreetMap's data, no key, no limit on views) in soft colors of our own, drawn by MapLibre,
+which needs WebGL. OpenFreeMap promises no uptime, so there is a backup: when a browser has no WebGL, or the
 script, the style or the first tiles don't arrive, the same pins go on a Leaflet map with OpenStreetMap's own tiles.
 ?mapengine=leaflet in the address shows the backup on purpose.
 
@@ -31,8 +31,8 @@ HEAD = (f'<link rel="preconnect" href="{TILES}" crossorigin media="(min-width:90
         f'<link rel="preload" as="script" href="{MAPLIBRE}.js" crossorigin media="(min-width:901px)">')
 
 CSS = """
-.base-map { position:relative; overflow:hidden; background:#1b1e26; }
-[data-theme="light"] .base-map { background:#f2f3f0; }
+.base-map { position:relative; overflow:hidden; background:#1e222a; }
+[data-theme="light"] .base-map { background:#f4f2ed; }
 html:not([data-theme="light"]) .base-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg) brightness(.95); }
 .bm-pin { border:0; padding:0; margin:0; background:none; font:inherit; cursor:pointer; }
 .bm-name { position:absolute; z-index:500; left:0; top:0; max-width:min(240px,80%); box-sizing:border-box; padding:5px 9px; border-radius:8px; background:var(--fg); color:var(--bg); font:700 13px/1.3 system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
@@ -70,24 +70,34 @@ JS = r"""(function () {
     try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
   }
   function light() { return document.documentElement.getAttribute('data-theme') === 'light'; }
-  // Both styles lose what only drivers and pilots need. Dark also gets the site's own night colors: as it comes, land and
-  // water are the same near-black and the names are hard to read. Matched by layer name, so a renamed layer keeps its own look.
-  var NIGHT = { land: '#1b1e26', green: '#1d2b27', water: '#0c2133', road: '#2b303b', major: '#363d4a', motorway: '#475062', line: '#3b4250', building: '#222630', name: '#aeb5c3', street: '#7d8595', sea: '#6b8cab', halo: '#14161c' };
+  // OpenFreeMap's two plain styles are gray all over. These colors bring back what helps people find their way, blue water
+  // and green parks, and keep the streets quiet so the pins stand out. What only drivers, pilots and ferries need comes off.
+  // Matched by layer name, so a layer that gets renamed keeps its own look.
+  var DAY = { land: '#f4f2ed', green: '#cbe5c0', water: '#b5d9ec', road: '#ffffff', major: '#ffffff', motorway: '#ffffff', casing: '#dedad1', line: '#dcd8cf', building: '#eae7e0', name: '#555c69', street: '#6f747e', sea: '#40799a', halo: '#fbfaf7' };
+  var NIGHT = { land: '#1e222a', green: '#25443a', water: '#123650', road: '#2f3540', major: '#3b4351', motorway: '#4b5567', casing: '#1e222a', line: '#3f4756', building: '#262b34', name: '#b4bac7', street: '#8b93a3', sea: '#7fa6c6', halo: '#15181e' };
   function tidy(style) {
-    var day = light(), is = function (l, re) { return re.test(l.id); };
-    style.layers = style.layers.filter(function (l) { return !is(l, /shield|^airport$|^highway_name_motorway$/); });
-    style.layers.forEach(function (l) {
+    var C = light() ? DAY : NIGHT, is = function (l, re) { return re.test(l.id); };
+    var layers = style.layers.filter(function (l) { return !is(l, /shield|^airport$|^highway_name_motorway$|^waterway_line_label$/); });
+    layers.forEach(function (l) {
       var p = l.paint = l.paint || {};
-      if (day) { if (is(l, /^label_(village|town|city|other)/)) p['text-color'] = '#565d6b'; return; }
-      if (l.type === 'background') p['background-color'] = NIGHT.land;
-      else if (l.type === 'fill') p['fill-color'] = is(l, /^water/) ? NIGHT.water : is(l, /park|wood/) ? NIGHT.green : is(l, /^building/) ? NIGHT.building : NIGHT.land;
-      else if (l.type === 'line') p['line-color'] = is(l, /^waterway/) ? NIGHT.water : is(l, /casing/) ? NIGHT.land : is(l, /motorway/) ? NIGHT.motorway : is(l, /major/) ? NIGHT.major : is(l, /boundary|rail|aeroway/) ? NIGHT.line : NIGHT.road;
-      else if (l.type === 'symbol' && p['text-color']) {
-        p['text-color'] = is(l, /^water/) ? NIGHT.sea : is(l, /^highway/) ? NIGHT.street : NIGHT.name;
-        p['text-halo-color'] = is(l, /^water/) ? NIGHT.water : NIGHT.halo; p['text-halo-width'] = 1.2;
+      if (l.type === 'background') p['background-color'] = C.land;
+      else if (l.type === 'fill') {
+        p['fill-color'] = is(l, /^water/) ? C.water : is(l, /park|wood/) ? C.green : is(l, /^building/) ? C.building : C.land;
+        if (is(l, /park|wood/)) p['fill-opacity'] = 1;
+        if (p['fill-outline-color']) p['fill-outline-color'] = C.line;
+      } else if (l.type === 'line') p['line-color'] = is(l, /^waterway/) ? C.water : is(l, /casing/) ? C.casing : is(l, /motorway/) ? C.motorway : is(l, /major/) ? C.major : is(l, /boundary|rail|aeroway/) ? C.line : C.road;
+      else if (l.type === 'symbol') {
+        p['text-color'] = is(l, /^water/) ? C.sea : is(l, /^highway/) ? C.street : C.name;
+        p['text-halo-color'] = is(l, /^water/) ? C.water : C.halo; p['text-halo-width'] = 1.2;
+        if (is(l, /^highway/) && l.filter) l.filter = ['all', l.filter, ['!=', ['get', 'class'], 'ferry']];
       }
-      if (is(l, /^building/) && p['fill-outline-color']) p['fill-outline-color'] = NIGHT.road;
     });
+    var at = layers.findIndex(function (l) { return l.id === 'water'; });
+    if (at >= 0) {   // neither style draws city parks
+      var green = function (id, from, classes) { return { id: id, type: 'fill', source: layers[at].source, 'source-layer': from, filter: ['in', ['get', 'class'], ['literal', classes]], paint: { 'fill-color': C.green } }; };
+      layers.splice(at, 0, green('bm-parks', 'landcover', ['grass', 'wood']), green('bm-cemeteries', 'landuse', ['cemetery']));
+    }
+    style.layers = layers;
     return style;
   }
   function dress(map) { map.setStyle(TILES + '/styles/' + (light() ? 'positron' : 'dark'), { diff: false, transformStyle: function (was, now) { return tidy(now); } }); }
