@@ -13999,5 +13999,41 @@
     "start_date": "2027-01-04",
     "expires": "2027-01-07",
     "note": "NYC Parks' quirky annual tradition opens its latest run with fine artists and designers reimagining the holiday wreath out of unexpected materials."
+  },
+  {
+    "id": "jan05-salsa-meets-jazz-ray-bar",
+    "match": {
+      "name_contains": "salsa meets jazz",
+      "venue_contains": "dizzy's club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "Bassist Carlos Henriquez leads a night for the great conguero."
+  },
+  {
+    "id": "jan05-cory-henry-live-2",
+    "match": {
+      "name_contains": "cory henry",
+      "venue_contains": "blue note jazz club"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "note": "Gospel-raised organist, late set. There's an 8PM show too."
+  },
+  {
+    "id": "jan06-robert-burke-warren-bowi",
+    "match": {
+      "name_contains": "robert burke warren",
+      "venue_contains": "city winery nyc"
+    },
+    "badge": "✨ Editor's Pick",
+    "spotlight": true,
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "note": "Bowie songs, two days ahead of his birthday."
   }
 ]
