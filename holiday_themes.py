@@ -269,9 +269,6 @@ def banner_url(h):
     jpg_rel = f"static/holidays/{key}.jpg"
     if os.path.exists(os.path.join(_ROOT, jpg_rel)):
         return jpg_rel
-    svg_rel = f"static/holidays/{key}.svg"
-    if os.path.exists(os.path.join(_ROOT, svg_rel)):
-        return svg_rel
     return None
 
 
