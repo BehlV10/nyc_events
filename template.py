@@ -4944,7 +4944,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         # Flags are emitted only when true (the page tests `=== 'true'`), and nothing that the
         # page can derive (subarea name, HH:MM) is repeated per event: deferred days are ~17k <li>s.
         flag_attrs = (' data-soldout="true"' if avail else "") + hl_attr + (' data-free="true"' if free_flag == "true" else "") + (' data-lgbtq="true"' if is_lgbtq_event(e) else "")
-        flag_attrs += ux_home.price_attr(eff_price, free_kind)
         if e.get("_show_id"):
             flag_attrs += f' data-show="{e["_show_id"]}"'
         if page_slugs:
@@ -4968,7 +4967,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             "more": desc,
             "names": [raw_title, venue, sub_name],
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", "data-lgbtq" in flag_attrs),
-                                      ("under20", (ux_home.lowest_price(eff_price, free_kind) or 0) < 20 and "data-price" in flag_attrs),
                                       # what the area and category filters look for (HOME_JS uxNarrow)
                                       (f"c-{city}", city), (f"s-{sub_slug}", sub_slug), ("b-" + "-".join(ux_home.words(bucket)), bucket),
                                       (f"g-{genre}", genre), (f"k-{cat}", bucket == "Arts & culture")) if on],
@@ -8542,7 +8540,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
           <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span id="area-label">Area</span> ▾</button>
           <button type="button" class="quick-btn only-phone" id="mobile-filter-toggle">Filters <span id="mobile-filter-badge" class="count"></span></button>
           <button type="button" class="quick-btn" id="quick-free" aria-pressed="false">Free</button>
-          <button type="button" class="quick-btn" id="quick-under20" aria-pressed="false" title="Free, or from under $20. Events with no listed price are left out.">Under $20</button>
           <button type="button" class="quick-btn" id="quick-picks" aria-pressed="false">Highlights</button>
           <button type="button" class="quick-btn" id="quick-lgbtq" aria-pressed="false">LGBTQ+</button>
         </div>
@@ -8997,7 +8994,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
     let timeTo = null;
     let timeFilter = 'today';
     let uxViewOnly = false;   // search inside the current view instead of every date
-    let uxUnder20 = false;
     let uxLastNightOpen = false;   // after midnight: last night's list unfolded (ux_home.py uxFoldLastNight)
     let uxByTime = false;     // one list in start-time order instead of borough and category
     const UX_PREFIX = '{storage_prefix}';
@@ -10169,7 +10165,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       const showsSoldout = skipSoldoutChk && !skipSoldoutChk.checked;
       const isTimeFiltered = (timeFrom !== null || timeTo !== null);
       const isGenreFiltered = Array.from(genreBoxes).some(b => !b.checked) || Array.from(artsBoxes).some(b => !b.checked);
-      const isFiltered = uxUnder20 || isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || isPicks || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
+      const isFiltered = isCatFiltered || isGenreFiltered || (chkVenues < allVenues) || !citiesDefault || (chkRecurs < allRecurs) || isFree || isLgbtq || isPicks || showsSoldout || starredOnly || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
 
 
       const resetBar = document.getElementById('reset-filters-bar');
@@ -10224,7 +10220,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (freeOnlyChk && freeOnlyChk.checked) params.set('free', '1');
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) params.set('lgbtq', '1');
       if (picksOnlyChk && picksOnlyChk.checked) params.set('picks', '1');
-      if (uxUnder20) params.set('price', '20');
       if (uxByTime) params.set('order', 'time');
       if (q && uxViewOnly) params.set('scope', 'view');
       if (skipSoldoutChk && !skipSoldoutChk.checked) params.set('soldout', '1');
@@ -10269,7 +10264,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
         if ((params.get('free') === '1' || params.get('free') === '2') && freeOnlyChk) freeOnlyChk.checked = true;
         if (params.get('lgbtq') === '1' && lgbtqOnlyChk) lgbtqOnlyChk.checked = true;
         if (params.get('picks') === '1' && picksOnlyChk) picksOnlyChk.checked = true;
-        uxUnder20 = params.get('price') === '20';
         uxByTime = params.get('order') === 'time';
         uxViewOnly = params.get('scope') === 'view';
         if (params.get('soldout') === '1' && skipSoldoutChk) skipSoldoutChk.checked = false;
@@ -10566,7 +10560,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
                   hasAltTime: !!li.querySelector('.when-alt, .also-on'),
                   chip: null,
                   wt: false,
-                  price: li.dataset.price === undefined ? null : parseFloat(li.dataset.price),
                   show: li.dataset.show || '',
                   text: null,
                   hidden: li.classList.contains('hidden'),
@@ -10584,7 +10577,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               const soldoutOk = !skipSoldout || !m.soldout;
               const starOk = !starredOnly || starredEvents.has(eventKey(li));
               const searchOk = !searchWords.length || uxCardMatches(li, m, searchWords);
-              const priceOk = !uxUnder20 || (m.price !== null && m.price < 20);
 
               let todOk = true;
               if (timeFrom !== null || timeTo !== null) {{
@@ -10616,7 +10608,7 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
               }}
 
               const genreOk = genreOkFor(m.bucket, m.genre, m.cat);
-              let isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
+              let isVisible = genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk && starOk && todOk && timePastOk;
               if (isVisible && m.show && !starredOnly) {{
                 const first = shows.get(m.show);
                 if (first && uxStarted(first.li) && !uxStarted(li)) {{
@@ -10804,9 +10796,8 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
             const picksOk = !picksOnly || li.dataset.highlight === 'true';
             const soldoutOk = !skipSoldout || li.dataset.soldout !== 'true';
             const searchOk = !searchWords.length || uxCardMatches(li, {{}}, searchWords);
-            const priceOk = !uxUnder20 || (li.dataset.price !== undefined && parseFloat(li.dataset.price) < 20);
             const genreOk = genreOkFor(li.dataset.bucket, li.dataset.genre, li.dataset.cat);
-            const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && priceOk && lgbtqOk && picksOk && soldoutOk;
+            const isVisible = catOk && genreOk && venueOk && recurOk && cityOk && subareaOk && searchOk && freeOk && lgbtqOk && picksOk && soldoutOk;
             li.classList.toggle('hidden', !isVisible);
             if (isVisible) onView++;
           }});
@@ -11146,7 +11137,6 @@ def _render_page_impl(results, split_deferred=False, context_out=None, city_conf
       if (picksOnlyChk) picksOnlyChk.checked = false;
       if (skipSoldoutChk) skipSoldoutChk.checked = true;
       starredOnly = false;
-      uxUnder20 = false;
       uxViewOnly = false;
       clearRange();
       timeFrom = null;
