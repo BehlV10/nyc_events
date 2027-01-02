@@ -2645,6 +2645,336 @@
       "url": "https://www.united4childcare.org/events",
       "scraper": "squarespace",
       "category": "community"
+    },
+    {
+      "name": "Kingsland Editions",
+      "url": "https://www.kingslandeditions.com/events",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Brooklyn Art Garden",
+      "url": "https://www.brooklynartgarden.com/events-calendar",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Tea Arts and Culture",
+      "url": "https://teaartsculture.org/events",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Brooklyn Artery",
+      "url": "https://www.brooklynartery.com/happenings",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "The Fear City Comedy Club",
+      "url": "https://www.thefearcitycomedyclub.com/shows",
+      "scraper": "squarespace",
+      "category": "comedy"
+    },
+    {
+      "name": "Bigvision Community",
+      "url": "https://www.bigvision.nyc/calendar",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "St. George's Society of New York",
+      "url": "https://www.stgeorgessociety.org/events-calendar",
+      "scraper": "squarespace",
+      "category": "community"
+    },
+    {
+      "name": "National Society of Colonial Dames NY",
+      "url": "https://www.nscdny.org/events",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Ideal Glass Studios",
+      "url": "https://idealglassstudios.com/events-1",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "New York Session Symphony",
+      "url": "https://www.sessionsymphony.org/concert-schedule",
+      "scraper": "squarespace",
+      "category": "music"
+    },
+    {
+      "name": "Brooklyn Youth Chorus",
+      "url": "https://www.brooklynyouthchorus.org/events",
+      "scraper": "squarespace",
+      "category": "music"
+    },
+    {
+      "name": "Metropolitan Presents",
+      "url": "https://www.metropolitanpresents.com/events",
+      "scraper": "squarespace",
+      "category": "music"
+    },
+    {
+      "name": "Friends of the East River Esplanade",
+      "url": "https://www.esplanadefriends.org/events",
+      "scraper": "squarespace",
+      "category": "outdoors"
+    },
+    {
+      "name": "Lincoln Center Theater",
+      "url": "https://www.lct.org/shows/",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "Slatterys Midtown Pub",
+      "url": "https://slatterysmidtownpub.com/new-york-midtown-east-murray-hill-madison-square-garden-grand-central-penn-station-slattery-s-mid-town-pub-events",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "The Dead Poet",
+      "url": "https://thedeadpoet.com/new-york-upper-west-side-the-dead-poet-events",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "Beam Center",
+      "url": "https://www.beamcenter.org/events",
+      "scraper": "squarespace",
+      "category": "workshops"
+    },
+    {
+      "name": "Pressoir Wine",
+      "url": "https://www.pressoir.wine/calendar-of-events",
+      "scraper": "squarespace",
+      "category": "food"
+    },
+    {
+      "name": "Kundiman",
+      "url": "https://www.kundiman.org/calendar-1",
+      "scraper": "squarespace",
+      "category": "books"
+    },
+    {
+      "name": "Alliance Fran\u00e7aise New York",
+      "url": "https://lallianceny.org/events/",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Center for Jewish History",
+      "url": "https://programs.cjh.org/tags/performances",
+      "scraper": "html_cards",
+      "category": "talks"
+    },
+    {
+      "name": "Merchant's House Museum",
+      "url": "https://merchantshouse.org/calendar/",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "The Skyscraper Museum",
+      "url": "https://www.skyscraper.org/programs/",
+      "scraper": "html_cards",
+      "category": "talks"
+    },
+    {
+      "name": "Vander Ende-Onderdonk House",
+      "url": "https://onderdonkhouse.org/events",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Amant Brooklyn",
+      "url": "https://www.amant.org/programs",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Chashama",
+      "url": "https://chashama.org/events/",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Movement Research",
+      "url": "https://movementresearch.org/classes-and-events/events/",
+      "scraper": "html_cards",
+      "category": "dance"
+    },
+    {
+      "name": "Baryshnikov Arts",
+      "url": "https://baryshnikovarts.org/nyc-shows-events/",
+      "scraper": "html_cards",
+      "category": "dance"
+    },
+    {
+      "name": "Longwood Art Gallery @ Hostos",
+      "url": "https://www.bronxarts.org/programs",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Brooklyn Arts Council",
+      "url": "https://www.brooklynartscouncil.org/events",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Robert Blackburn Printmaking Workshop",
+      "url": "https://www.rbpmw-efanyc.org/events",
+      "scraper": "html_cards",
+      "category": "workshops"
+    },
+    {
+      "name": "Center for Book Arts",
+      "url": "https://shop.centerforbookarts.org/collections/events",
+      "scraper": "html_cards",
+      "category": "workshops"
+    },
+    {
+      "name": "Greenwich House",
+      "url": "https://www.greenwichhouse.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "workshops"
+    },
+    {
+      "name": "Makeville Studio",
+      "url": "https://makeville.com/events",
+      "scraper": "squarespace",
+      "category": "workshops"
+    },
+    {
+      "name": "Light Industry",
+      "url": "https://www.lightindustry.org/calendar/",
+      "scraper": "html_cards",
+      "category": "film"
+    },
+    {
+      "name": "Teatro SEA",
+      "url": "https://teatrosea.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "theater"
+    },
+    {
+      "name": "Exponential Festival",
+      "url": "https://www.theexponentialfestival.org/calendar",
+      "scraper": "html_cards",
+      "category": "theater"
+    },
+    {
+      "name": "A.R.T./New York",
+      "url": "https://art-newyork.org/calendar",
+      "scraper": "html_cards",
+      "category": "theater"
+    },
+    {
+      "name": "Madison Square Park Conservancy",
+      "url": "https://madisonsquarepark.org/community/calendar/",
+      "scraper": "html_cards",
+      "category": "outdoors"
+    },
+    {
+      "name": "Carl Schurz Park Conservancy",
+      "url": "https://www.carlschurzparknyc.org/events",
+      "scraper": "html_cards",
+      "category": "outdoors"
+    },
+    {
+      "name": "Bike New York",
+      "url": "https://www.bike.nyc/calendar/",
+      "scraper": "html_cards",
+      "category": "outdoors"
+    },
+    {
+      "name": "Billion Oyster Project",
+      "url": "https://www.billionoysterproject.org/events",
+      "scraper": "html_cards",
+      "category": "outdoors"
+    },
+    {
+      "name": "Flushing Meadows Corona Park Alliance",
+      "url": "https://allianceforfmcp.org/events",
+      "scraper": "html_cards",
+      "category": "outdoors"
+    },
+    {
+      "name": "Freshkills Park Alliance",
+      "url": "https://freshkillspark.org/calendar",
+      "scraper": "html_cards",
+      "category": "outdoors"
+    },
+    {
+      "name": "Orchestra of St. Luke's",
+      "url": "https://oslmusic.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "Death of Classical",
+      "url": "https://www.deathofclassical.com/events",
+      "scraper": "html_cards",
+      "category": "music"
+    },
+    {
+      "name": "Village Preservation",
+      "url": "https://villagepreservation.org/events/",
+      "scraper": "html_cards",
+      "category": "talks"
+    },
+    {
+      "name": "New York Academy of Sciences",
+      "url": "https://www.nyas.org/shaping-science/events-calendar/",
+      "scraper": "html_cards",
+      "category": "talks"
+    },
+    {
+      "name": "Bay Ridge Fifth Avenue BID",
+      "url": "https://www.bayridgebid.com/events",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "International Center of Photography",
+      "url": "https://www.icp.org/events",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Baxter St at the Camera Club of New York",
+      "url": "https://www.baxterst.org/calendar/",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Magnum Foundation",
+      "url": "https://www.magnumfoundation.org/events",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "The Chocolate Factory Theater",
+      "url": "https://chocolatefactorytheater.org/events",
+      "scraper": "html_cards",
+      "category": "theater"
+    },
+    {
+      "name": "Woodbine NYC",
+      "url": "https://www.woodbine.nyc/events",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "Bronx Zoo",
+      "url": "https://bronxzoo.com/things-to-do/events",
+      "scraper": "html_cards",
+      "category": "family"
     }
   ],
   "pending": [
