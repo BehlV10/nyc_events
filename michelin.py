@@ -153,7 +153,7 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
 .r-more summary { display:inline-flex; align-items:center; min-height:34px; cursor:pointer; color:var(--c-muted); font-weight:600; list-style:none; } .r-more summary::-webkit-details-marker { display:none; }
 .r-more summary::after { content:"▾"; margin-left:4px; } .r-more[open] summary::after { content:"▴"; }
 .r-more div { display:flex; flex-wrap:wrap; align-items:center; gap:2px 16px; }
-.r-fold { display:grid; gap:10px; margin-top:10px; } .r-fold[hidden] { display:none; } .r-fold .r-chips { flex-wrap:wrap; align-items:center; }
+.r-fold { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:10px; } .r-fold[hidden] { display:none; } .r-fold .r-chips { flex-wrap:wrap; align-items:center; }
 .r-mine button { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 13px; border:1px solid var(--c-border); border-radius:999px; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
 .r-mine button[aria-pressed="true"] { border-color:var(--gold,#ffd866); color:var(--gold,#ffd866); } html[data-theme="light"] .r-mine button[aria-pressed="true"] { border-color:#92400e; color:#92400e; }
 .r-mine { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0; } .r-mine p { margin:0 6px 0 0; font-size:13.5px; color:var(--c-muted); } .r-mine [hidden] { display:none; }
@@ -196,7 +196,7 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
   .r-chips .dp-chips { overflow:visible; margin-right:0; padding-right:0; }
   .r-chips .dp-chips:last-child { padding-right:14px; }
   .ch-michelin .r-selects { display:grid; grid-template-columns:1fr 1fr; }
-  .r-fold .r-chips { overflow:visible; margin-right:0; gap:10px; } .ch-michelin .r-fold .dp-chips { flex-wrap:wrap; margin:0; padding:0; }
+  .r-fold .r-chips { overflow:visible; margin-right:0; gap:10px; } .ch-michelin .r-fold .r-chips .dp-chips { flex-wrap:wrap; max-width:100%; margin:0; padding:0; }
   .r-sel { width:100%; max-width:none; min-width:0; min-height:44px; font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
   .ch-michelin .ch-hero-inner { padding-bottom:18px; }
   .r-list { grid-template-columns:minmax(0,1fr); }
