@@ -640,6 +640,11 @@
   "checked": "2026-12-20",
   "url": "https://upload.wikimedia.org/wikipedia/en/7/76/Big_Trouble_in_Little_China_Film_Poster.jpg"
  },
+ "bill brand pgm 1 acts of light": {
+  "checked": "2027-01-02",
+  "tmdb": true,
+  "url": ""
+ },
  "bill moyers journal rosedale the way it is": {
   "checked": "2026-11-29",
   "url": ""
@@ -1734,6 +1739,11 @@
  },
  "fantastic mr fox movie night": {
   "checked": "2026-11-29",
+  "url": ""
+ },
+ "fantastic planet la plan te sauvage": {
+  "checked": "2027-01-02",
+  "tmdb": true,
   "url": ""
  },
  "far from home": {
