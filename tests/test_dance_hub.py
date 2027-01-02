@@ -449,17 +449,67 @@ class PageInBrowser(unittest.TestCase):
         self.assertLessEqual(wide["overflow"], 0, res)
         self.assertEqual((phone["view"], phone["map"], phone["list"], phone["wide"]), ("map", True, False, []), res)
         self.assertLessEqual(phone["overflow"], 0, res)
-        if phone["leaflet"]:
+        if phone["mapUp"]:   # no map without a way to load its script
             self.assertGreaterEqual(phone["pins"], 1, res)   # two venues close together can share one
         self.assertEqual(res["sheet"], {"zoomSafe": True, "open": True, "menus": 2, "show": "Show 1 party", "stays": True, "shut": True,
                                         "free": [latin], "button": "Filters (1)", "hash": "#free=1", "panel": True}, res)
         busy = res["busy"]
-        if phone["leaflet"]:
-            self.assertRegex(busy["mapNote"], r"^\w+, \w+ \d+: \d+ venues? on the map", res)   # one night, not "to" the next
+        self.assertRegex(busy["mapNote"], r"^\w+, \w+ \d+: \d+ venues? on the map", res)   # one night, not "to" the next
         busy.pop("mapNote", None)
         self.assertEqual(busy, {"when": "Tonight", "rows": 30, "hash": "", "firstOnScreen": True, "barStays": True, "all": 40,
                                 "more": "See tomorrow's parties", "next": "Tomorrow", "nextRows": 2, "backUp": True,
                                 "onMap": True, "stays": "map", "filters": "Filters", "inHead": True, "sort": "Near me", "back": "Time"}, res)
+
+
+class QuietMap(unittest.TestCase):
+    """The quiet map (base_map.py) is on trial on /dance-parties/ alone; the pages for one scene keep the map they had."""
+
+    def page(self, slug):
+        info = {}
+        return seo.render_hub_page(slug, template.group_by_date(feed())[0], info_out=info), info["files"]
+
+    def test_only_the_main_page_has_it(self):
+        html, files = self.page("dance-parties")
+        self.assertIn(" data-quiet-map", html.split('id="dp"', 1)[1][:300])
+        self.assertNotIn("leaflet.js", html.split("</head>")[0])   # the backup loads when it's needed
+        self.assertIn("tiles.openfreemap.org", files["map.js"])
+        self.assertNotRegex(files["map.js"], r"__[A-Z]+__")
+        edm, _ = self.page("edm")
+        self.assertNotIn(" data-quiet-map", edm.split('id="dp"', 1)[1][:300])
+        self.assertIn("leaflet.js", edm.split("</head>")[0])
+
+    def test_map_and_backup_in_a_browser(self):
+        from test_hub_filters_browser import ROOT, _chrome, _free_port
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node):
+            self.skipTest("needs node and Chrome")
+        html, files = self.page("dance-parties")
+        with tempfile.TemporaryDirectory() as d:
+            for name, content in {"index.html": html, **files}.items():
+                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                    f.write(content)
+            handler = type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                for mode in ("ok", "nostyle", "notiles"):
+                    with self.subTest(mode):
+                        proc = run_page([node, os.path.join(ROOT, "tests", "browser", "quiet_map.mjs"), chrome, f"http://127.0.0.1:{httpd.server_address[1]}/",
+                                         str(_free_port()), mode], capture_output=True, text=True, timeout=90)
+                        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                        res = json.loads(proc.stdout.strip().splitlines()[-1])
+                        if not res["engine"]:
+                            self.skipTest("the map scripts could not be reached from here")
+                        self.assertTrue(res["up"], res)
+                        self.assertEqual((res["engine"], res["maps"]), ("gl" if mode == "ok" and res["webgl"] else "leaflet", 1), res)
+                        self.assertGreaterEqual(res["pins"], 1, res)
+                        # Pointing at a party names its venue on the map; an arrow follows the name when it's out of view
+                        self.assertEqual(res["named"].rstrip("➜"), res["venue"], res)
+                        self.assertEqual((res["after"], res["pageErrors"]), (["", 0], []), res)
+                        self.assertTrue(res.get("popup", True), res)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
 
 
 if __name__ == "__main__":

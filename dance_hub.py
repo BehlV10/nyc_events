@@ -22,6 +22,7 @@ import re
 from datetime import date, datetime, timedelta
 from html import escape
 
+import base_map
 import comedy_hub
 import edm_hub
 import event_panel
@@ -33,7 +34,7 @@ SLUG = "dance-parties"
 CARD_LIMIT = 4000          # the whole five-week calendar
 FIRST_NIGHTS, FIRST_MAX = 2, 160   # what the HTML itself carries; the rest is DATA_FILE
 NIGHT_CAP = 30             # phones: rows a night before "Show all" (the script has the same number)
-DATA_FILE, PANEL_FILE = "parties.json", "panel.js"
+DATA_FILE, PANEL_FILE, MAP_FILE = "parties.json", "panel.js", "map.js"
 NIGHT_ENDS = 5             # a start before 5 AM belongs to the night before
 MORNING = 6                # "still going in the morning": running at 6 AM
 
@@ -696,17 +697,17 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
              '<div class="dp-sheet-foot"><button type="button" class="dp-clear" id="dp-clear">Clear</button>'
              '<button type="button" class="dp-show" id="dp-show" data-shut>Show parties</button></div></div></dialog>')
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    panel_js = event_panel.script()
+    panel_js, map_js = event_panel.script(), base_map.script()
     sha = lambda t: hashlib.sha1(t.encode("utf-8")).hexdigest()[:10]  # noqa: E731
     if files_out is not None:
-        files_out[DATA_FILE], files_out[PANEL_FILE] = data_json, panel_js
-        src, tail = f' data-src="{DATA_FILE}?v={sha(data_json)}"', f'<script src="{PANEL_FILE}?v={sha(panel_js)}" defer></script>'
+        files_out[DATA_FILE], files_out[PANEL_FILE], files_out[MAP_FILE] = data_json, panel_js, map_js
+        src, tail = f' data-src="{DATA_FILE}?v={sha(data_json)}"', "".join(f'<script src="{f}?v={sha(js)}" defer></script>' for f, js in ((PANEL_FILE, panel_js), (MAP_FILE, map_js)))
     else:
         inline = data_json.replace("</", "<\\/")
-        src, tail = "", f'<script id="dp-data" type="application/json">{inline}</script><script>{panel_js}</script>'
+        src, tail = "", f'<script id="dp-data" type="application/json">{inline}</script><script>{panel_js}</script><script>{map_js}</script>'
     first, shown = first_html(data)
     # The bar sits in dp-page with the list, so on phones it stays at the top for as long as the list lasts
-    body = (f'<div class="dp-page">{filters}<div class="dp-layout" id="dp" data-view="list" data-def="{first_when}" data-today="{today.isoformat()}"{src}>'
+    body = (f'<div class="dp-page">{filters}<div class="dp-layout" id="dp" data-view="list" data-def="{first_when}" data-today="{today.isoformat()}"{"" if scene else " data-quiet-map"}{src}>'
             '<div class="dp-list-col">'
             f'<div class="dp-head"><p id="dp-count" role="status">{len(parties):,} parties</p><p class="dp-head-acts">'
             '<button type="button" class="dp-link" id="dp-reset" hidden>Clear filters</button>'
@@ -721,8 +722,12 @@ def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT, s
     return hero, "", body
 
 
-HEAD = comedy_hub.COMEDY_HEAD
-CSS = comedy_hub.COMEDY_CSS + """
+def head(scene=None):
+    """The quiet map (base_map.py) is on trial on the main page only: the scene pages keep the map they had."""
+    return comedy_hub.COMEDY_HEAD if scene else base_map.HEAD
+
+
+CSS = comedy_hub.COMEDY_CSS + base_map.CSS + """
 body.ch-dance-parties { --dp-link:var(--c-accent); }
 .dp-scenes { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:10px; }
 .dp-scenes a { color:var(--dp-link); font-size:14px; font-weight:600; line-height:32px; text-decoration:underline; text-underline-offset:3px; }
@@ -755,9 +760,9 @@ body.ch-dance-parties { --dp-link:var(--c-accent); }
 .dp-near-note { margin:0; font-size:13.5px; font-weight:600; color:var(--c-fg); }
 .dp-near-note:empty { display:none; }
 .dp-dist { font-weight:700; color:var(--c-fg); white-space:nowrap; }
-.dp-picking #dp-map, .dp-picking #dp-map .leaflet-interactive { cursor:crosshair; }
+.dp-picking #dp-map, .dp-picking #dp-map .leaflet-interactive, .dp-picking #dp-map .maplibregl-canvas-container { cursor:crosshair; }
 .dp-picking #dp-map { outline:3px solid var(--dp-link); outline-offset:2px; }
-.dp-picking #dp-map .leaflet-marker-icon { pointer-events:none !important; opacity:.55; }
+.dp-picking #dp-map .bm-pin { pointer-events:none !important; opacity:.55 !important; }
 .dp-here { border-radius:50%; box-sizing:border-box; background:#2563eb; border:3px solid #fff; box-shadow:0 0 0 3px rgba(37,99,235,.45), 0 2px 8px rgba(0,0,0,.5); }
 .dp-active { display:flex; flex-wrap:wrap; gap:6px; }
 .dp-active[hidden] { display:none; }
@@ -766,10 +771,10 @@ body.ch-dance-parties { --dp-link:var(--c-accent); }
 .ch-dance-parties .ch-carousel-head { margin-top:18px; }
 .dp-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,40%); gap:24px; margin-top:16px; align-items:start; }
 .dp-map-col { position:sticky; top:12px; }
-#dp-map { height:calc(100vh - 70px); min-height:380px; border-radius:12px; border:1px solid var(--c-border); background:var(--c-surface-2); isolation:isolate; }
-html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg) brightness(.95); }
+#dp-map { height:calc(100vh - 70px); min-height:380px; border-radius:12px; border:1px solid var(--c-border); isolation:isolate; }
 .dp-map-note .dp-link { padding:8px 6px; font-size:12.5px; }
 .dp-map-wrap { position:relative; }
+.dp-no-map { margin:0; padding:24px 20px; color:var(--c-muted); font-size:14px; }
 .dp-card, .dp-by-time, .dp-open-sheet, .dp-scenes-end, .dp-all { display:none; }
 .dp-sheet { color:var(--c-fg); }
 .dp-map-note { margin:6px 0 0; font-size:12.5px; color:var(--c-muted); }
@@ -814,8 +819,15 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 .dp-cal b { font-size:14px; }
 .dp-cal i { font-style:normal; font-size:12px; font-weight:600; }
 .dp-cal em { font-style:normal; font-size:12px; line-height:1.3; color:var(--c-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.dp-pin, .dp-here { width:100%; height:100%; box-sizing:border-box; }
 .dp-pin { background:#2563eb; color:#fff; font-weight:800; font-size:12px; border:2px solid #fff; border-radius:50%; box-shadow:0 2px 6px rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; }
 .dp-many { background:#161a24; border-color:#fff; font-size:13px; }
+.bm-pin.dp-hot { z-index:5 !important; }
+.dp-hot .dp-pin { background:var(--c-accent); color:var(--c-on); transform:scale(1.25); box-shadow:0 0 0 4px color-mix(in srgb, var(--c-accent) 40%, transparent), 0 2px 8px rgba(0,0,0,.5); }
+.maplibregl-popup .dp-pop li { border-color:var(--c-border); }
+.maplibregl-popup .dp-pop small { color:var(--c-muted); }
+.maplibregl-popup .dp-pop button { color:var(--c-fg); }
+.maplibregl-popup .dp-pop button:hover, .maplibregl-popup .dp-pop .dp-see { color:var(--dp-link); }
 .dp-pop { max-height:240px; overflow-y:auto; font-size:13px; }
 .dp-pop strong { font-size:14px; }
 .dp-pop ul { list-style:none; margin:6px 0; padding:0; }
@@ -1117,8 +1129,8 @@ JS = near_words.add_to(r"""<script>
     if (near && near.pin) return setNear(null);
     pinFrom = root.dataset.view;
     if (!$('dp-map').offsetWidth) { setView('map'); toList(); }
-    if (!map) return note('The map did not load. Reload the page to drop a pin.');
-    picking = true; root.classList.add('dp-picking'); nearLabels(); map.closePopup(); hideCard();
+    if (noMap) return note('The map did not load. Reload the page to drop a pin.');
+    picking = true; root.classList.add('dp-picking'); nearLabels(); if (map) map.closePopup(); hideCard();
     note('Tap the map where you want to start from.');
     if ($('dp-map').getBoundingClientRect().top > innerHeight * 0.6) $('dp-map').scrollIntoView({ block: 'center' });
   }
@@ -1148,17 +1160,18 @@ JS = near_words.add_to(r"""<script>
   }
 
   // --- map: the nights the list is showing, one pin per venue; pins that would overlap are one, with their parties added up ---
-  var map = null, layer = null, spots = [];
+  var map = null, asked = false, noMap = false, spots = [], pinOf = {}, hot = null, QUIET = root.dataset.quietMap != null;
+  function startMap() {
+    asked = true;
+    baseMap($('dp-map'), { lat: 40.715, lng: -73.955, zoom: 12, plain: !QUIET }, function (m) {
+      map = m;
+      map.on('click', function (lat, lng) { hideCard(); if (QUIET) light(null); if (picking) setNear({ lat: lat, lng: lng, pin: true }); });
+      map.on('zoomed', drawPins);
+      drawMap();
+    }, function () { noMap = true; $('dp-map').innerHTML = '<p class="dp-no-map">The map did not load. Every party is still in the list.</p>'; });
+  }
   function drawMap() {
-    var el = $('dp-map');
-    if (typeof L === 'undefined' || !el.offsetWidth) return;
-    if (!map) {
-      map = L.map(el, { scrollWheelZoom: false }).setView([40.715, -73.955], 12);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
-      layer = L.layerGroup().addTo(map);
-      map.on('click', function (ev) { hideCard(); if (picking) setNear({ lat: ev.latlng.lat, lng: ev.latlng.lng, pin: true }); });
-      map.on('zoomend', drawPins);
-    }
+    if (!$('dp-map').offsetWidth) return;
     var by = {}, off = 0, days = [], more = false;
     shown.forEach(function (s) {
       if (s.n > lastNight) { more = true; return; }
@@ -1167,37 +1180,62 @@ JS = near_words.add_to(r"""<script>
     });
     days.sort();
     spots = Object.keys(by).map(function (k) { return { k: k, v: V[k], list: by[k] }; }).sort(function (a, b) { return b.list.length - a.list.length; });
-    if (near && recentre) { recentre = false; map.setView([near.lat, near.lng], 13); }
-    drawPins();
     var day = function (n) { return fmtDay(n, { weekday: 'short', month: 'short', day: 'numeric' }); };
     $('dp-map-note').innerHTML = esc((days.length ? day(days[0]) + (days.length > 1 ? ' to ' + day(days[days.length - 1]) : '') + ': ' : '') + spots.length + (spots.length === 1 ? ' venue' : ' venues') + ' on the map.' +
       (off ? ' ' + off + (off === 1 ? ' party has' : ' parties have') + ' no address yet.' : '')) + (more ? ' <button type="button" class="dp-link" data-more>Add more nights</button>' : '');
+    if (!map) { if (!asked && window.baseMap) startMap(); return; }
+    if (near && recentre) { recentre = false; map.view(near.lat, near.lng, 13); }
+    drawPins();
   }
   function drawPins() {
-    var groups = [], z = map.getZoom();
-    layer.clearLayers(); hideCard();
+    var groups = [], z = map.zoom(), pins;
+    hideCard(); pinOf = {};
     spots.forEach(function (sp) {   // busiest first, so the big rooms gather the small ones around them
-      var pt = map.project([sp.v.la, sp.v.lo], z), g = groups.filter(function (x) { return x.pt.distanceTo(pt) < 34; })[0];
+      var pt = map.project(sp.v.la, sp.v.lo), g = groups.filter(function (x) { return Math.hypot(x.pt.x - pt.x, x.pt.y - pt.y) < 34; })[0];
       if (g) { g.spots.push(sp); g.n += sp.list.length; } else groups.push({ pt: pt, spots: [sp], n: sp.list.length });
     });
-    groups.forEach(function (g) {
-      var one = g.spots.length === 1, v = g.spots[0].v, size = one ? (g.n > 9 ? 30 : 26) : g.n > 99 ? 42 : 36;
-      var m = L.marker([v.la, v.lo], { title: one ? v.n : g.spots.length + ' venues, ' + g.n + ' parties', icon: L.divIcon({ className: 'dp-pin' + (one ? '' : ' dp-many'), html: String(g.n), iconSize: [size, size] }) }).addTo(layer);
-      m.on('click', function () {
+    pins = groups.map(function (g) {
+      var one = g.spots.length === 1, v = g.spots[0].v, el = document.createElement('span');
+      el.className = 'dp-pin' + (one ? '' : ' dp-many'); el.textContent = g.n;
+      g.spots.forEach(function (sp) { pinOf[sp.k] = { el: el, v: v }; });
+      return { lat: v.la, lng: v.lo, el: el, size: one ? (g.n > 9 ? 30 : 26) : g.n > 99 ? 42 : 36, title: one ? v.n : g.spots.length + ' venues, ' + g.n + ' parties', click: function () {
         if (picking) return;
         if (!one) {
-          var box = L.latLngBounds(g.spots.map(function (x) { return [x.v.la, x.v.lo]; })), to = Math.min(17, map.getBoundsZoom(box, false, L.point(60, 60)));
-          if (to > z) return map.setView(box.getCenter(), to);   // else they share a building: list them
+          var pts = g.spots.map(function (x) { return [x.v.la, x.v.lo]; }), to = Math.min(17, map.fitZoom(pts)), mid = function (i) { var a = pts.map(function (p) { return p[i]; }); return (Math.min.apply(0, a) + Math.max.apply(0, a)) / 2; };
+          if (to > z + 0.1) return map.view(mid(0), mid(1), to);   // else they share a building: list them
         }
         var html = g.spots.map(spotHtml).join('');
-        if (!phone()) return L.popup({ maxWidth: 270 }).setLatLng([v.la, v.lo]).setContent(html).openOn(map);
+        if (!phone()) return map.popup(v.la, v.lo, html);
         $('dp-card').innerHTML = '<button type="button" class="dp-x" data-uncard aria-label="Close">✕</button>' + html;
         $('dp-card').hidden = false; $('dp-card').scrollTop = 0;
-      });
+        if (QUIET) { light(null); lit(el, true); map.above(v.la, v.lo, $('dp-card').offsetHeight + 8); }   // the pin the card is about stands out, clear of the card
+      } };
     });
-    if (near) L.marker([near.lat, near.lng], { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'dp-here', iconSize: [20, 20] }) }).addTo(layer);
+    if (near) { var me = document.createElement('div'); me.className = 'dp-here'; pins.push({ lat: near.lat, lng: near.lng, el: me, size: 20, top: true }); }
+    map.pins(pins);
+    if (hot != null) light(hot);
   }
-  function hideCard() { $('dp-card').hidden = true; }
+  // Pointing at a party in the list (or reaching it with the keyboard) lights up its pin and names the venue. Phones have no
+  // pointer and show the list or the map, not both: there, the last party opened in the list is lit when the map comes up.
+  function lit(el, on) { var b = el.closest('.bm-pin'); if (b) b.classList.toggle('dp-hot', on); }
+  function light(v) {
+    all('#dp-map .dp-hot').forEach(function (b) { b.classList.remove('dp-hot'); });
+    hot = v;
+    if (!map) return;
+    var p = v != null && pinOf[v];
+    if (!p) return map.point();
+    lit(p.el, true);
+    map.point(p.v.la, p.v.lo, V[v].n);
+  }
+  if (QUIET) {
+    ['mouseover', 'focusin'].forEach(function (k) {
+      listEl.addEventListener(k, function (ev) { var li = ev.target.closest('.dp-row'), v = li && P[+li.dataset.i] ? P[+li.dataset.i].v : null; if (!phone() && v !== hot) light(v); });
+    });
+    listEl.addEventListener('mouseleave', function () { if (!phone()) light(null); });
+    listEl.addEventListener('focusout', function (ev) { if (!phone() && !listEl.contains(ev.relatedTarget)) light(null); });
+    listEl.addEventListener('click', function (ev) { var li = phone() && ev.target.closest('.dp-row'); if (li && P[+li.dataset.i]) hot = P[+li.dataset.i].v; });
+  }
+  function hideCard() { if (!$('dp-card').hidden) { $('dp-card').hidden = true; if (QUIET) light(null); } }
   function spotHtml(sp) {
     var v = sp.v, n = sp.list.length;
     return '<div class="dp-pop"><strong>' + esc(v.n) + '</strong>' + (v.a ? '<br>' + esc(v.a) : '') + '<ul>' + sp.list.slice(0, 6).map(function (s) {
@@ -1233,7 +1271,7 @@ JS = near_words.add_to(r"""<script>
     if (picking && v !== 'map' && !$('dp-map').offsetWidth) { stopPicking(); note(''); }
     all('[data-view]').forEach(function (b) { if (b !== root) b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
     measure();
-    if (map) map.invalidateSize();
+    if (map) map.resize();
     if (D && !quiet) draw(true);
   }
   function readHash() {
@@ -1348,6 +1386,7 @@ JS = near_words.add_to(r"""<script>
         (here > 1 ? '<br><button type="button" class="dp-here-too" data-venue="' + s.v + '">See all ' + here + ' parties here</button>' : '') };
   }
   document.addEventListener('DOMContentLoaded', function () {
+    if (D) drawMap();   // the data can get here before map.js
     if (!window.eventPanel) return;
     var starOf = function (li) { return li.querySelector('.ev-star') || cardFor(partyOf(li)).querySelector('.ev-star'); };
     panel = eventPanel({ card: '.dp-row', root: function () { return new URL('../', location.href); }, link: link,
