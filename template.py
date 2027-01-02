@@ -83,7 +83,7 @@ from scrapers import (  # noqa: E402
     _venue_from_title_or_at,
     drop_overlapping_shifted_ends,
 )
-from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
+from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_mario_game, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
 from venues_geo import _named_borough, resolve_event_geo
 from markets_hub import (
     is_market,
@@ -504,6 +504,8 @@ _UPSTATE_ZIP_RE = re.compile(r"\b(?:NY|New York),?\s+1[2-4]\d{3}(?:-\d{4})?(?=\s
 
 
 def _upstate_ny_address(e):
+    if re.search(r"(?i)\bfisher center at bard\b|\bannandale-on-hudson\b", f"{e.get('venue') or ''} {e.get('address') or ''}"):
+        return True   # The Orchestra Now's home hall, two hours north; its New York City concerts stay
     return bool(_UPSTATE_ZIP_RE.search(f"{e.get('address') or ''}\n{e.get('venue') or ''}\n{e.get('location') or ''}"))
 
 
@@ -4374,6 +4376,8 @@ def group_by_date(results, include_film_only=False):
                 entry["category"] = "cruises"
             elif is_dropin_dance_class(e.get("name"), entry["category"], r.get("venue") or ""):
                 entry["category"] = "dance class"
+            if is_mario_game(entry.get("name")):   # last: a kids' or paint night with Mario Kart is still a game night
+                entry["category"] = "gaming"
             raw = e.get("date")
             key = None
             if raw:

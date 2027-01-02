@@ -1056,7 +1056,18 @@ _FOOD_TRUCK_RE = re.compile(r"\b(?:pizza|taco|momo|food|kitchen) truck\b|\btaque
 _BAR_STAGE_NIGHT_RE = re.compile(r"\b(?:variety show|sideshow|storytelling)\b", re.I)
 
 
+# Nintendo's Mario, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
+# go with the games. Not a person called Mario ("Mario Lanza Tribute").
+_MARIO_RE = re.compile(r"\b(?:super mario|mario (?:kart|party|bros|brothers|tennis|golf|strikers|maker|odyssey|galaxy|world|day)|mar10 day)\b", re.I)
+
+
+def is_mario_game(name):
+    return bool(_MARIO_RE.search(name or ""))
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
+    if is_mario_game(text):
+        return "gaming"
     if is_pro_game(text):
         return "sports"
     if is_utility_event(text):
@@ -20696,7 +20707,7 @@ def scrape_sewing_clubhouse(url, ua):
                 hr, mn, known = int(tm.group(1)) % 12 + (12 if half == "pm" else 0), int(tm.group(2) or 0), True
             is_bk = "brooklyn" in dtext.lower()
             venue = "The Sewing Clubhouse (Brooklyn)" if is_bk else "The Sewing Clubhouse (LIC)"
-            addr = "Brooklyn, NY" if is_bk else "44-02 23rd St, Long Island City, NY 11101"
+            addr = "25 Flatbush Ave, Brooklyn, NY 11217" if is_bk else "44-02 23rd St, Long Island City, NY 11101"
             pm = (var.get("priceMoney") or {}).get("value")
             price = f"${float(pm):.0f}" if pm else None
             begin = datetime(d.year, d.month, d.day, hr, mn, tzinfo=zone)
@@ -22453,38 +22464,24 @@ _ALL_VENUES += [
     {"name": "Medgar Evers College Events", "url": "https://www.mec.cuny.edu/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community"},
     {"name": "Urbane Arts Club", "url": "https://www.urbanebrooklyn.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "art"},
     {"name": "Negative Space Cinema", "url": "https://www.negativespacecinema.com", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "film"},
-    {"name": "Jazz WaHi (Washington Heights)", "url": "https://www.jazzwahi.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music"},
+    {"name": "Jazz WaHi (Washington Heights)", "url": "https://www.jazzwahi.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "music",
+     "kwargs": {"own_location": True}},
     {"name": "The Orchestra Now (Bard)", "url": "https://ton.bard.edu/events/", "ua": UA_CHROME, "scraper": scrape_jsonld, "default_category": "music"},
     {"name": "The Sewing Clubhouse (LIC & Brooklyn)", "url": "https://www.thesewingclubhouse.com/adult-classesworkshops?format=json", "ua": UA_CHROME, "scraper": scrape_sewing_clubhouse, "default_category": "community"},
     {"name": "LaLaLu NYC (Hamilton Heights)", "url": "https://lalalunyc.com/wp-json/wc/store/v1/products?category=432&per_page=30", "ua": UA_CHROME, "scraper": scrape_lalalu_nyc, "default_category": "art"},
-    {"name": "Arcadia Weekly Mario Kart Tournament", "url": "https://www.instagram.com/arcadiabarnyc/", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
-     "default_category": "community",
+    # Every Tuesday, signups at 7 and racing at 8 (sidequestsnyc.substack.com, read 2027-01-01). The bar has no events calendar.
+    {"name": "Arcadia Weekly Mario Kart Tournament", "url": "https://arcadiabarlic.com/", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
+     "default_category": "gaming",
      "kwargs": {
          "name": "Weekly Mario Kart Tournament",
          "venue": "Arcadia Bar & Kitchen",
-         "address": "31-01 31st St, Astoria, NY 11106",
+         "address": "12-21 Astoria Blvd, Astoria, NY 11102",
          "start": "2027-01-01",
          "end": "2027-12-31",
-         "open_time": "21:00",
+         "open_time": "20:00",
          "weekdays": (1,),
-         "price": "Free",
-         "category": "community",
-         "description": "Weekly Tuesday night Mario Kart tournament in Astoria with a gift card prize for the winner. Check @arcadiabarnyc on Instagram for latest schedule.",
-     }},
-    {"name": "Brooklyn Kung Fu Free Saturday Class", "url": "https://brooklynkungfu.com/", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
-     "default_category": "community",
-     "kwargs": {
-         "name": "Free Beginner Kung Fu Class",
-         "venue": "Brooklyn Kung Fu",
-         "address": "Melrose St & Broadway, Bushwick, Brooklyn, NY",
-         "start": "2027-01-01",
-         "end": "2027-12-31",
-         "open_time": "12:00",
-         "close_time": "13:00",
-         "weekdays": (5,),
-         "price": "Free",
-         "category": "community",
-         "description": "Free weekly beginner Ving Tsun (Wing Chun) Kung Fu class in Bushwick. Check brooklynkungfu.com to RSVP ahead.",
+         "category": "gaming",
+         "description": "Mario Kart night every Tuesday. Signups start at 7 PM and racing at 8. Check @arcadiabarnyc on Instagram before you go.",
      }},
     {"name": "Bronx Zoo Holiday Lights", "url": "https://bronxzoo.com/holiday-lights", "ua": UA_CHROME, "scraper": scrape_seasonal_nights,
      "default_category": "outdoors",
