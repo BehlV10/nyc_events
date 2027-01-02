@@ -1463,7 +1463,6 @@ VENUE_RULES = [
     ("dizzy’s club", (40.7685, -73.9830, "Columbus Circle", "10 Columbus Circle, New York, NY", "Dizzy's Club")),
     ("the stone", (40.73659, -73.99649, "Greenwich Village", "55 W 13th St, New York, NY", "The Stone at The New School")),
     ("the center", (40.7381, -74.0012, "Greenwich Village", "208 W 13th St, New York, NY", "The Center (LGBTQ+ Community Center)")),
-    ("groove", (40.73061, -74.00023, "Greenwich Village", "125 MacDougal St, New York, NY", "Groove")),
     ("soho playhouse", (40.72655, -74.00436, "SoHo", "15 Vandam St, New York, NY", "SoHo Playhouse")),
     ("duane park", (40.7247, -73.9926, "Bowery / NoHo", "308 Bowery, New York, NY", "Duane Park")),
     ("the sheen center", (40.72534, -73.99337, "NoHo", "18 Bleecker St, New York, NY", "The Sheen Center for Thought & Culture")),
@@ -1943,8 +1942,9 @@ def _curated_exact(v_lower):
 # Addresses a feed still gives for a venue that isn't there: it moved, or the feed matched another place's name.
 # (start of the venue's name, house number)
 STALE_ADDRESSES = (("pacha", "618"), ("saint vitus", "1120"), ("signal", "260"), ("city winery", "155"),
-                   ("radio city music hall", "438"), ("joe's pub", "672"),
-                   ("westside theatre", "252"), ("salt marsh nature center", "3301"), ("matriarch", "511"), ("the matriarch", "511"), ("queens museum", "33"))
+                   ("radio city music hall", "438"), ("joe's pub", "672"), ("brooklyn pacha", "618"),
+                   ("queens museum", "33"), ("queens museum", "11101"),
+                   ("westside theatre", "252"), ("salt marsh nature center", "3301"), ("matriarch", "511"), ("the matriarch", "511"))
 OWN_ADDRESS_KM = 0.3
 
 
@@ -1996,6 +1996,24 @@ def _zip_borough(text):
     if z in (11004, 11005) or 11101 <= z <= 11120 or 11351 <= z <= 11499 or 11690 <= z <= 11697:
         return "queens"  # 115xx is Nassau County
     return None
+
+
+_TICKET_TOWN_RE = re.compile(r"ticketmaster\.com/(?:[^/]*?-)?((?:[a-z]+-){1,2})(new-york|new-jersey|connecticut)-\d\d-\d\d-\d{4}/")
+
+_TOWN_FIRST_WORDS = frozenset("port red atlantic east west north south new white jersey asbury glen great mount fort union long".split())
+
+
+def ticket_town(url):
+    """"Huntington, NY" from a Ticketmaster link that names a town outside the city, else ""."""
+    m = _TICKET_TOWN_RE.search((url or "").lower())
+    if not m:
+        return ""
+    state = {"new-york": "NY", "new-jersey": "NJ", "connecticut": "CT"}[m.group(2)]
+    words = m.group(1).strip("-").split("-")
+    last, both = words[-1], " ".join(words)   # "tour-huntington" has a word of the title, "port-chester" is all town
+    if last == "city" and words[0] == "island" or not all(nyc_geo.outside_nyc_text(f"{t}, {state.lower()}") for t in (last, both)):
+        return ""   # Long Island City, Staten Island, Brooklyn
+    return f"{(both if words[0] in _TOWN_FIRST_WORDS else last).title()}, {state}"
 
 
 def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:

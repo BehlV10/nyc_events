@@ -74,8 +74,8 @@ def _privacy_main():
   aren't sent to us. Clearing the site's data in your browser removes them.{schedule}</li>"""
     if SAVED_LISTS:
         settings = """
-  <li><strong>Settings on your device.</strong> Your theme, category and venue filters, the interests you pick on your My Feed page
-  and any events you add are kept in your browser's local storage and aren't sent to us. Clearing the site's data in your browser removes them.</li>
+  <li><strong>Settings on your device.</strong> Your theme, category and venue filters, the interests you pick on your My Feed page,
+  the plan you make on the Make a plan page and any events you add are kept in your browser's local storage and aren't sent to us. Clearing the site's data in your browser removes them.</li>
   <li><strong>Your saved list.</strong> When you follow a venue, neighborhood or group, hide a venue, or star an event, we save that
   list online so you don't lose it: what you follow or hid, the kinds of events you picked at a venue, each starred event's name, time, venue and link, and the list's name if you give it one. It isn't linked to
   your name, email address or IP address, and we don't use it for anything except showing it back to you. It has a private

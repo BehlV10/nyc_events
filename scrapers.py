@@ -1056,18 +1056,27 @@ _FOOD_TRUCK_RE = re.compile(r"\b(?:pizza|taco|momo|food|kitchen) truck\b|\btaque
 _BAR_STAGE_NIGHT_RE = re.compile(r"\b(?:variety show|sideshow|storytelling)\b", re.I)
 
 
-# Nintendo's Mario, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
+# Mario Kart and the other games, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
 # go with the games. Not a person called Mario ("Mario Lanza Tribute").
-_MARIO_RE = re.compile(r"\b(?:super mario|mario (?:kart|party|bros|brothers|tennis|golf|strikers|maker|odyssey|galaxy|world|day)|mar10 day)\b", re.I)
+_MARIO_RE = re.compile(r"\b(?:mario (?:kart|party|tennis|golf|strikers|maker)|(?:super mario|mario bros|mario brothers)\b.*\b(?:tournament|game night|speedrun\w*))\b", re.I)
+_MARIO_FILM_RE = re.compile(r"\bsuper mario (?:bros|brothers|galaxy)\b", re.I)
 
 
 def is_mario_game(name):
     return bool(_MARIO_RE.search(name or ""))
 
 
+def is_mario_film(name):
+    """"Super Mario Bros (1993)", "The Super Mario Bros. Movie": a screening, not a game night."""
+    return bool(_MARIO_FILM_RE.search(name or "")) and not is_mario_game(name) \
+        and bool(re.search(r"\((?:19|20)\d\d\)|\bmovie\b|\bfilm\b|\bscreening\b", name or "", re.I))
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
     if is_mario_game(text):
         return "gaming"
+    if is_mario_film(text):
+        return "film"
     if is_pro_game(text):
         return "sports"
     if is_utility_event(text):
@@ -6608,7 +6617,7 @@ def scrape_new_school(url, ua):
     return events
 
 
-def scrape_nitehawk_cinema(url, ua):
+def scrape_nitehawk_cinema(url, ua, days_ahead=21):
     """Nitehawk Cinema (Williamsburg & Prospect Park) direct showtimes and ticketing."""
     base_url = url or "https://nitehawkcinema.com/williamsburg/"
     try:
@@ -6617,11 +6626,19 @@ def scrape_nitehawk_cinema(url, ua):
     except Exception:
         return []
     soup = BeautifulSoup(resp.text, "html.parser")
-    date_links = [a.get("href") for a in soup.find_all("a") if a.get("href") and re.search(r"/\d{4}-\d{2}-\d{2}/\d+/", a.get("href"))]
+    # The page links only the next three days, but its date picker lists every day with a show.
+    today = datetime.now(EASTERN).date()
+    m_dates = re.search(r'nhScheduledDates"?\]?\s*=\s*(\[[^\]]*\])', resp.text)
+    offsets = {}
+    for ds in re.findall(r"\d{4}-\d{2}-\d{2}", m_dates.group(1)) if m_dates else []:
+        offsets[ds] = (datetime.strptime(ds, "%Y-%m-%d").date() - today).days
+    date_links = [f"{base_url.rstrip('/')}/{ds}/{n}/" for ds, n in sorted(offsets.items()) if 0 <= n <= days_ahead]
+    if not date_links:
+        date_links = [a.get("href") for a in soup.find_all("a") if a.get("href") and re.search(r"/\d{4}-\d{2}-\d{2}/\d+/", a.get("href"))]
     if not date_links:
         date_links = [base_url]
     else:
-        date_links = list(dict.fromkeys(date_links))[:7]
+        date_links = list(dict.fromkeys(date_links))[:days_ahead + 1]
 
     venue_name = "Nitehawk Cinema Williamsburg" if "williamsburg" in base_url else "Nitehawk Cinema Prospect Park"
     address = "136 Metropolitan Ave, Brooklyn, NY 11249" if "williamsburg" in base_url else "188 Prospect Park West, Brooklyn, NY 11215"
@@ -6629,7 +6646,10 @@ def scrape_nitehawk_cinema(url, ua):
     events = []
     seen = set()
     regular_rows = []
-    for durl in date_links:
+    later_movies = []  # untagged films found on day pages; the home page lists only the next few days
+    for i, durl in enumerate(date_links):
+        if i:
+            time.sleep(0.5)
         m_date = re.search(r"/(\d{4}-\d{2}-\d{2})/", durl)
         day_str = m_date.group(1) if m_date else datetime.now(EASTERN).strftime("%Y-%m-%d")
         try:
@@ -6652,6 +6672,8 @@ def scrape_nitehawk_cinema(url, ua):
                 continue
             # Untagged showings are the regular run (/film/ only); Brunch, 35mm, Q&As etc. are specials.
             tag_label = pills[0] if pills else None
+            if not tag_label:
+                later_movies.append(m_a["href"].split("?")[0])
             for btn in sc.select(".showtime-button-row a"):
                 time_txt = btn.text.strip().split("\n")[0].strip()
                 tix_url = btn.get("href") or durl
@@ -6692,8 +6714,8 @@ def scrape_nitehawk_cinema(url, ua):
     # run. Repertory ticket types mark revival screenings; the rest are the regular run.
     special_urls = {e["url"] for e in events}
     movie_urls = list(dict.fromkeys(
-        a["href"] for a in soup.find_all("a", href=True)
-        if re.search(r"/movies/[\w-]+/?$", a["href"]) and base_url.rstrip("/") in a["href"]))[:30]
+        href for href in [a["href"] for a in soup.find_all("a", href=True)] + later_movies
+        if re.search(r"/movies/[\w-]+/?$", href) and base_url.rstrip("/") in href))[:30]
     for murl in movie_urls:
         time.sleep(0.5)
         try:
@@ -9487,7 +9509,18 @@ TECH_EVENT_RE = re.compile(
 )
 
 
-def _luma_entry_to_event(entry, now, default_category="community"):
+def _luma_in_another_zone(ev, home):
+    """True for an event with no pin whose clock isn't the city's: a worldwide calendar's "Nairobi" meetup."""
+    if ev.get("coordinate") or not ev.get("timezone"):
+        return False
+    try:
+        at = datetime.fromisoformat(ev["start_at"].replace("Z", "+00:00"))
+        return at.astimezone(ZoneInfo(ev["timezone"])).utcoffset() != at.astimezone(ZoneInfo(home)).utcoffset()
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
+def _luma_entry_to_event(entry, now, default_category="community", home_tz="America/New_York"):
     """One Luma API entry ({event, calendar, hosts, ticket_info}) -> our event dict, or None."""
     ev = entry.get("event") or {}
     name = (ev.get("name") or "").strip()
@@ -9507,6 +9540,8 @@ def _luma_entry_to_event(entry, now, default_category="community"):
 
     slug = ev.get("url") or ""
     link = slug if slug.startswith("http") else f"https://lu.ma/{slug}"
+    if _luma_in_another_zone(ev, home_tz):
+        return None
 
     geo = ev.get("geo_address_info") or {}
     cal = entry.get("calendar") or {}
@@ -21639,14 +21674,11 @@ _ALL_VENUES = [
                 "description": "The Met's annual tree and 18th-century Neapolitan Nativity scene in the Medieval Sculpture Hall (Gallery 305), in front of the Valladolid Cathedral choir screen. Included with Museum admission."}},
     {"name": "The Frick Collection (own calendar)", "url": "https://www.trumba.com/calendars/frick2.json", "ua": UA_CHROME, "scraper": scrape_frick, "default_category": "art"},
     # Holiday attractions, dates from their own pages (checked Dec 31, 2026); each needs new dates next season
+    # Left out on purpose: Pinkmas at the Museum of Ice Cream, a year-round business's regular attraction with holiday decorations (an ad, not an event)
     {"name": "The Elf Experience", "url": "https://elftheexperience.com/", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
      "kwargs": {"name": "The Elf Experience at Rockefeller Center", "venue": "HERO NYC", "address": "19 W 49th St, New York, NY 10020",
                 "start": "2026-11-14", "end": "2027-01-18", "category": "family",
                 "description": "Walk through the film Elf, from Papa Elf's storybook to Santa's Workshop. About 40 minutes, timed tickets."}},
-    {"name": "Museum of Ice Cream: Pinkmas", "url": "https://www.museumoficecream.com/new-york-city", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
-     "kwargs": {"name": "Pinkmas at the Museum of Ice Cream", "venue": "Museum of Ice Cream", "address": "558 Broadway, New York, NY 10012",
-                "start": "2026-11-14", "end": "2027-01-18", "category": "family",
-                "description": "The museum's holiday takeover, with a life-sized snow globe and a pink hot cocoa bar. Timed tickets."}},
     {"name": "PaleyLand", "url": "https://www.paleycenter.org/events/paleyland", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
      "kwargs": {"name": "PaleyLand at the Paley Museum", "venue": "The Paley Center for Media", "address": "25 W 52nd St, New York, NY 10019",
                 "start": "2026-11-28", "end": "2027-01-10", "category": "family", "price": "With museum admission",

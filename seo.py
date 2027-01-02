@@ -1993,6 +1993,11 @@ def write_seo_files(base_dir, dated, total_events, n_sources, site_url=None, ven
         written.append(michelin.write_near(base_dir, event_index or {}))
     except Exception as e:  # noqa: BLE001
         print(f"Warning: failed to write the events near restaurants: {e}")
+    try:  # "Nearby events": a night out around one of them
+        import plan_page
+        written.append(plan_page.write(base_dir, site_url, event_index or {}))
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: failed to write the plan page: {e}")
     try:  # museum and gallery pages, read at most every 20 hours (exhibitions.json keeps each venue's last good list)
         import exhibitions
         exhibitions.refresh()

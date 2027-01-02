@@ -41,8 +41,8 @@ class HolidayDisplayTests(unittest.TestCase):
         srcs = {v["name"]: v for v in scrapers.VENUES if v["scraper"] is scrapers.scrape_holiday_display}
         self.assertEqual(set(srcs), {"AMNH Origami Holiday Tree", "Met Christmas Tree and Neapolitan Baroque Creche",
                                      "Brooklyn Museum: Art of Manga", "The Elf Experience",
-                                     "Museum of Ice Cream: Pinkmas", "PaleyLand"})
-        lats = {"1000 5th": 40.78, "200 Central": 40.78, "200 Eastern": 40.67, "19 W 49th": 40.76, "558 Broadway": 40.72, "25 W 52nd": 40.76}
+                                     "PaleyLand"})
+        lats = {"1000 5th": 40.78, "200 Central": 40.78, "200 Eastern": 40.67, "19 W 49th": 40.76, "25 W 52nd": 40.76}
         for v in srcs.values():
             kw = v["kwargs"]
             self.assertLess(kw["start"], kw["end"])
