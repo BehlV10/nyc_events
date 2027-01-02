@@ -548,6 +548,12 @@ _TITLE_OUTSIDE_RE = re.compile(r"(?i),\s*(?:nj|ct)\b|\bnew jersey\b(?!\s+devils)
                                r"^(?:jersey city|hoboken|newark|paramus|white plains|yonkers|new rochelle)\b(?=.*\b(?:crawl|party|speed dating|singles)\b)")
 
 
+# A listing with no address, at a venue nobody has placed: the ticket link or the title is all that says where.
+# ".../alanis-morissette-atlantic-city-new-jersey-01-02-2027/event/...", "First Dance, Newark", "NJ's #1 Sunday Night Party"
+_URL_OUTSIDE_RE = re.compile(r"ticketmaster\.com/\S*-(?:new-jersey|connecticut|pennsylvania)-\d\d-\d\d-\d{4}/|resy\.com/cities/[a-z-]+-(?:nj|ct)/")
+_TITLE_JERSEY_RE = re.compile(r"(?i)\b(?:newark|hoboken|montclair|paterson|jersey city)\b(?! (?:ave|avenue|st|street)\b)|\bin jersey\b|\bnj['’]s\b")
+
+
 def _known_nyc_address(geo):
     """True when the pin came with its own street address and is inside the five boroughs."""
     return bool(geo and re.match(r"\s*\d", geo.get("address") or "") and not _is_tristate(geo["address"])
@@ -558,6 +564,9 @@ def _event_city(venue, source, geo=None, event=None):
     # "New Jersey Spiked Shoe Festival" at the Armory, or a team "vs ..., NJ" on its Bronx court, is in New York:
     # a street address or ZIP in the city beats the town a title names.
     if event and _TITLE_OUTSIDE_RE.search(event.get("name") or "") and not _known_nyc_address(geo):
+        return "other"
+    if event and not geo and not re.search(r"\d", event.get("address") or "") \
+            and (_URL_OUTSIDE_RE.search(event.get("url") or "") or _TITLE_JERSEY_RE.search(event.get("name") or "")):
         return "other"
     return _event_city_inner(venue, source, geo, event)
 

@@ -10672,7 +10672,7 @@ def scrape_grownyc_greenmarkets(url, ua):
                 i += 1
             i += 1
         events += _recurring_market_events(
-            name, name, f"{name}, {toks[0]}, NY", lat, lng, link["href"] if link else "https://www.grownyc.org/greenmarket",
+            name, name, "", lat, lng, link["href"] if link else "https://www.grownyc.org/greenmarket",
             schedules, f"GrowNYC farmers market in {toks[0]}: fresh produce, baked goods, dairy and more from regional farms.",
             borough_key=_BOROUGH_KEYS[toks[0]])
     return events
@@ -10680,7 +10680,7 @@ def scrape_grownyc_greenmarkets(url, ua):
 
 # Down to Earth Markets' New York City farmers markets (downtoearthmarkets.com/farmers-markets)
 _DOWN_TO_EARTH_MARKETS = (
-    ("McGolrick Park Farmers Market", "Greenpoint", "brooklyn", "McGolrick Park, Driggs Ave & Nassau Ave, Brooklyn, NY 11222", 40.7354, -73.9515, 6, "9:00 am - 2:00 pm"),
+    ("McGolrick Park Farmers Market", "Greenpoint", "brooklyn", "McGolrick Park, Driggs Ave & Nassau Ave, Brooklyn, NY 11222", 40.72445, -73.94336, 6, "9:00 am - 2:00 pm"),
     ("Park Slope Farmers Market", "Park Slope", "brooklyn", "4th St off 5th Ave (Washington Park), Brooklyn, NY 11215", 40.6727, -73.9855, 6, "9:00 am - 2:00 pm"),
     ("Battery Park City Farmers Market", "Battery Park City", "manhattan", "River Terrace between Murray St & North End Ave, New York, NY 10282", 40.7149, -74.0165, 6, "9:00 am - 2:00 pm"),
     ("Chelsea Farmers Market", "Chelsea", "manhattan", "W 23rd St off 9th Ave, New York, NY 10011", 40.7466, -73.9988, 5, "9:00 am - 2:00 pm"),
