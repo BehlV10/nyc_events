@@ -19,8 +19,8 @@ scripts/enrich_michelin.py; nothing is fetched when the site is built.
   dumps.wikimedia.org/other/pageview_complete/monthly. Google and Yelp review counts can't be stored under their terms,
   so every card and map pin links straight to Google Maps for live ratings, reviews, photos, and directions.
 - "book": the booking page for that address, kept by hand (December 31, 2026) from the restaurants' own websites, Resy's guide to
-  the 2026 awards (blog.resy.com/2026/12/nyc-michelin-2026) and the booking sites. A branch has its own. A place without one gets a
-  web search. Resy, OpenTable and Tock block scripts, so check these by hand when a place changes its booking site.
+  the 2026 awards (blog.resy.com/2026/12/nyc-michelin-2026) and the booking sites. A branch has its own. A place without one has no
+  Reserve button; its Google Maps link is the main one. Resy, OpenTable and Tock block scripts, so check these by hand when a place changes its booking site.
 - "blurb", "good" and "price" are kept by hand. The blurb is our own line on what to order. "good" is who it suits (_GOOD), our
   judgment. "price" is 1 to 4: Michelin's $ to $$$$, or our estimate for "famous". Danji has none.
 - near.json (write_near) is what's on within a short walk of each place in the evening, for the cards and map pins. event_pages.py
@@ -80,13 +80,6 @@ html[data-theme="light"] body.ch-michelin { --r-bib-t:#08683a; --r-past-t:#85460
 .ch-michelin .dp-map { height:480px; margin:0; }
 .ch-michelin .r-split { margin-top:10px; }
 .ch-michelin .r-map-pane { margin-bottom:8px; }
-.ch-michelin .r-top-areas { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 10px; }
-.ch-michelin .r-top-areas-lbl { font-size:12px; font-weight:700; color:var(--c-muted); margin-right:4px; }
-.ch-michelin .r-area-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; border:1px solid var(--c-border); background:var(--c-surface); color:var(--c-fg); font:600 12.5px/1.2 inherit; cursor:pointer; transition:border-color .12s ease, background .12s ease; }
-.ch-michelin .r-area-pill span { font-size:12px; color:var(--c-muted); font-weight:600; }
-.ch-michelin .r-area-pill:hover { border-color:var(--r-bib-t); }
-.ch-michelin .r-area-pill[aria-pressed="true"] { background:var(--r-bib); border-color:var(--r-bib); color:#fff; }
-.ch-michelin .r-area-pill[aria-pressed="true"] span { color:rgba(255,255,255,.85); }
 .ch-michelin .r-area-hud { position:absolute; top:12px; right:12px; z-index:450; display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:calc(100% - 70px);
   padding:8px 12px; border-radius:10px; background:rgba(15,18,26,.92); color:#fff; border:1px solid rgba(255,255,255,.16);
   font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.35); }
@@ -147,26 +140,32 @@ html[data-theme="light"] .r-grade-C { color:#b45309; background:rgba(180,83,9,.1
 .r-details { font-size:12.5px; color:var(--c-muted); display:flex; flex-wrap:wrap; gap:4px 12px; }
 .r-do { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:auto; padding-top:7px; border-top:1px solid var(--c-border); }
 .r-do a, .r-do button { display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0; border:0; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
-.r-do a.r-gmaps { padding:5px 10px; min-height:30px; border-radius:8px; text-decoration:none; background:rgba(23,94,179,.14); color:#7ab5ff; border:1px solid rgba(122,181,255,.28); }
-html[data-theme="light"] .r-do a.r-gmaps { background:rgba(23,94,179,.09); color:#175eb3; border-color:rgba(23,94,179,.24); }
-.r-do a.r-gmaps:hover { background:rgba(23,94,179,.24); }
-.r-do a.r-res { padding:5px 10px; min-height:30px; border-radius:8px; text-decoration:none; background:rgba(11,122,69,.16); color:var(--r-bib-t); border:1px solid rgba(95,211,154,.30); }
+.r-do a.r-res { padding:5px 14px; min-height:36px; border-radius:8px; text-decoration:none; background:rgba(11,122,69,.16); color:var(--r-bib-t); border:1px solid rgba(95,211,154,.30); }
 html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#08683a; border-color:rgba(11,122,69,.26); }
 .r-do a.r-res:hover { background:rgba(11,122,69,.26); }
-.r-do a.r-hood-lk { color:var(--t); text-decoration:none; font-size:12.5px; }
-.r-do a.r-hood-lk:hover { text-decoration:underline; }
 .r-good b { color:var(--c-fg); }
-.r-mark { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
-.r-mark button, .r-mine button { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 13px; border:1px solid var(--c-border); border-radius:999px; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-.r-mark button[aria-pressed="true"], .r-mine button[aria-pressed="true"] { border-color:var(--gold,#ffd866); color:var(--gold,#ffd866); }
-html[data-theme="light"] .r-mark button[aria-pressed="true"], html[data-theme="light"] .r-mine button[aria-pressed="true"] { border-color:#92400e; color:#92400e; }
-.r-mine { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0; } .r-mine p { margin:0 6px 0 0; font-size:14px; } .r-mine [hidden] { display:none; }
+.r-mark { display:inline-flex; gap:2px; }
+.r-mark button { display:inline-grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:none; color:var(--c-muted); font-size:20px; line-height:1; cursor:pointer; }
+.r-mark button:hover { background:var(--c-border); }
+.r-mark button[aria-pressed="true"] { color:var(--gold,#ffd866); } html[data-theme="light"] .r-mark button[aria-pressed="true"] { color:#92400e; }
+.r-list .r-top .r-mark { margin:-8px -8px -8px 0; }
+.r-more { flex:1 1 0; min-width:56px; font-size:13px; } .r-more[open] { flex-basis:100%; order:9; }
+.r-more summary { display:inline-flex; align-items:center; min-height:34px; cursor:pointer; color:var(--c-muted); font-weight:600; list-style:none; } .r-more summary::-webkit-details-marker { display:none; }
+.r-more summary::after { content:"▾"; margin-left:4px; } .r-more[open] summary::after { content:"▴"; }
+.r-more div { display:flex; flex-wrap:wrap; align-items:center; gap:2px 16px; }
+.r-fold { display:grid; gap:10px; margin-top:10px; } .r-fold[hidden] { display:none; } .r-fold .r-chips { flex-wrap:wrap; align-items:center; }
+.r-mine button { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 13px; border:1px solid var(--c-border); border-radius:999px; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.r-mine button[aria-pressed="true"] { border-color:var(--gold,#ffd866); color:var(--gold,#ffd866); } html[data-theme="light"] .r-mine button[aria-pressed="true"] { border-color:#92400e; color:#92400e; }
+.r-mine { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0; } .r-mine p { margin:0 6px 0 0; font-size:13.5px; color:var(--c-muted); } .r-mine [hidden] { display:none; }
 .r-ev { margin-top:6px; font-size:13px; } .r-ev b { display:block; font-size:12.5px; color:var(--c-muted); }
 .r-ev a { display:block; padding:5px 0; color:var(--c-fg); text-decoration:none; line-height:1.35; overflow-wrap:anywhere; } .r-ev a:hover { text-decoration:underline; }
 .r-ev small { display:block; font-size:12px; color:var(--c-muted); }
 .r-pop .r-ev b, .r-pop .r-ev small { color:#444; } .r-pop .r-ev b { font-size:12.5px; margin:0; } .r-pop .r-ev a { text-decoration:none; } .r-pop .r-ev a { color:#175eb3; }
-.r-pop .r-mark button { min-height:32px; color:#111; border-color:#c9ced8; } .r-pop .r-mark button[aria-pressed="true"], html[data-theme="light"] .r-pop .r-mark button[aria-pressed="true"] { color:#92400e; border-color:#92400e; }
-.r-pop .r-ev a { padding:2px 0; } .r-pop .r-mark button { padding:0 11px; }
+.r-pop .r-mark button { color:#555; } .r-pop .r-mark button[aria-pressed="true"], html[data-theme="light"] .r-pop .r-mark button[aria-pressed="true"] { color:#92400e; }
+.r-pop .r-pop-links { align-items:center; }
+.r-pop .r-pop-k { display:flex; align-items:center; justify-content:space-between; margin:-8px 4px -4px 0; }
+.r-pop a.r-pop-res { padding:7px 12px; border-radius:8px; background:#0b7a45; color:#fff; text-decoration:none; }
+.r-pop .r-ev a { padding:2px 0; }
 .r-pin.r-want { box-shadow:0 0 0 3px #ffd866; } .r-pin.r-been { opacity:.6; }
 .r-list li:target { outline:2px solid var(--k); outline-offset:2px; }
 .r-pop { font-size:13px; line-height:1.4; color:#111; }
@@ -196,15 +195,15 @@ html[data-theme="light"] .r-mark button[aria-pressed="true"], html[data-theme="l
   .r-chips { flex-wrap:nowrap; gap:18px; overflow-x:auto; scrollbar-width:none; margin-right:-14px; }
   .r-chips .dp-chips { overflow:visible; margin-right:0; padding-right:0; }
   .r-chips .dp-chips:last-child { padding-right:14px; }
-  .ch-michelin .r-top-areas { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
-  .ch-michelin .r-area-pill { flex:0 0 auto; min-height:36px; }
-  .ch-michelin .r-selects { flex:1 1 100%; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:28px; -webkit-mask-image:linear-gradient(to right,#000 88%,transparent); mask-image:linear-gradient(to right,#000 88%,transparent); }
-  .r-sel { flex:0 0 auto; max-width:39vw; min-height:44px; font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
+  .ch-michelin .r-selects { display:grid; grid-template-columns:1fr 1fr; }
+  .r-fold .r-chips { overflow:visible; margin-right:0; gap:10px; } .ch-michelin .r-fold .dp-chips { flex-wrap:wrap; margin:0; padding:0; }
+  .r-sel { width:100%; max-width:none; min-width:0; min-height:44px; font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
   .ch-michelin .ch-hero-inner { padding-bottom:18px; }
   .r-list { grid-template-columns:minmax(0,1fr); }
-  .r-do a, .r-do button, .r-mark button, .r-mine button { min-height:42px; }
+  .r-do a, .r-do button, .r-more summary, .r-mine button { min-height:42px; }
+  .r-mark button { width:42px; height:42px; }
   .r-ev a { padding:8px 0; }
-  .r-do a.r-gmaps, .r-do a.r-res { min-height:38px; }
+  .r-do a.r-res { min-height:42px; }
 }
 """
 
@@ -212,7 +211,7 @@ JS = near_words.add_to(r"""<script>
 (function(){
 var root=document.getElementById('r-lists'), q=document.getElementById('r-find'), note=document.getElementById('dp-note'), here=document.getElementById('dp-near'), box=document.getElementById('dp-map');
 var foodSel=document.getElementById('r-food'), areaSel=document.getElementById('r-area'), lineSel=document.getElementById('r-line'), sortSel=document.getElementById('r-sort'), areasBtn=document.getElementById('r-areas-btn');
-var hud=document.getElementById('r-area-hud'), topAreas=document.querySelectorAll('.r-area-pill');
+var hud=document.getElementById('r-area-hud'), fold=document.getElementById('r-fold'), foldBtn=document.getElementById('r-filters');
 var areaDataEl=document.getElementById('r-areas-data'), AREAS=areaDataEl?JSON.parse(areaDataEl.textContent):{};
 var items=[].slice.call(root.querySelectorAll('li')), secs=[].slice.call(root.querySelectorAll('.dp-sec')), pick={stars:'',city:'',food:'',area:'',line:'',price:'',good:'',list:''}, kinds={bib:true,past:true}, near=null, map=null, pins=null, you=null, areasLayer=null, showAreas=true, activeArea='', areaPolys={}, hiLi=null;
 var KIND_COLOR={bib:'#0b7a45',past:'#9a5200',starred:'#c8193c',paststar:'#7b3fa0',famous:'#1b3fae'};
@@ -224,8 +223,8 @@ function read(){var d=null; try{d=JSON.parse(localStorage.getItem(KEY));}catch(e
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(mine));}catch(e){}}
 function markRow(li){
   var row=document.createElement('div'); row.className='r-mark';
-  [['want','Want to go'],['been','Been']].forEach(function(m){
-    var b=document.createElement('button'); b.type='button'; b.textContent=m[1]; b.setAttribute('data-mark',m[0]); b.setAttribute('aria-label',m[1]+': '+li._name); b.setAttribute('aria-pressed','false');
+  [['want','Want to go','☆','★'],['been','Been','✓','✓']].forEach(function(m){
+    var b=document.createElement('button'); b.type='button'; b.textContent=m[2]; b.title=m[1]; b._off=m[2]; b._on=m[3]; b.setAttribute('data-mark',m[0]); b.setAttribute('aria-label',m[1]+': '+li._name); b.setAttribute('aria-pressed','false');
     b.addEventListener('click',function(){   // on the button: Leaflet keeps clicks in a pin's box from the page
       mine=read(); var c=li._code; if(mine[m[0]][c]) delete mine[m[0]][c]; else {mine[m[0]][c]=1; if(m[0]==='been') delete mine.want[c];}
       keep(); if(pick.list&&!shared) apply(false); else marks();
@@ -238,13 +237,13 @@ function size(o){return items.filter(function(li){return o[li._code];}).length;}
 function marks(){
   var v=shared||mine, nb=size(v.been), nw=size(v.want);
   items.forEach(function(li){
-    li._marks.forEach(function(b){b.setAttribute('aria-pressed',mine[b.getAttribute('data-mark')][li._code]?'true':'false');});
+    li._marks.forEach(function(b){var on=!!mine[b.getAttribute('data-mark')][li._code]; b.setAttribute('aria-pressed',on?'true':'false'); b.textContent=on?b._on:b._off;});
     var el=li._pin&&li._pin.getElement&&li._pin.getElement(), dot=el&&el.querySelector('.r-pin');
     if(dot){var been=!!mine.been[li._code]; dot.classList.toggle('r-want',!!mine.want[li._code]); dot.classList.toggle('r-been',been); dot.textContent=been?'✓':li._sign;}
   });
   function of(kind,label){var all=items.filter(function(li){return li.getAttribute('data-kind')===kind&&!li.classList.contains('branch');}); return all.filter(function(li){return v.been[li._code];}).length+' of '+all.length+' '+label;}
   var score=of('bib','Bib Gourmands')+' and '+of('starred','starred restaurants');
-  panel.querySelector('p').textContent=shared?'A shared list: been to '+score+'.':nb?'You’ve been to '+score+'.':nw?'Your list. Tap “Been” once you’ve gone.':'Tap “Want to go” or “Been” on any place to start your list.';
+  panel.querySelector('p').textContent=shared?'A shared list: been to '+score+'.':nb?'You’ve been to '+score+'.':nw?'Your list. Tap ✓ once you’ve been.':'Tap ☆ to save a place, ✓ if you’ve been.';
   panel.querySelectorAll('[data-list]').forEach(function(b){var k=b.getAttribute('data-list'), n=k==='been'?nb:nw; b.hidden=!n&&pick.list!==k; b.querySelector('span').textContent=n; b.setAttribute('aria-pressed',pick.list===k?'true':'false');});
   shareBtn.hidden=!!shared||!(nb+nw); addBtn.hidden=allBtn.hidden=!shared;
 }
@@ -257,7 +256,7 @@ items.forEach(function(li,idx){
   li._lines=(li.getAttribute('data-lines')||'').split(' ').filter(Boolean);
   li._t=plain(li.textContent+' '+li._area);
   li._ll=li.getAttribute('data-ll').split(',').map(Number);
-  li._code=li.getAttribute('data-code'); li._marks=[]; li.appendChild(markRow(li));   // after _t, so a search doesn't find the buttons' words
+  li._code=li.getAttribute('data-code'); li._marks=[]; li.querySelector('.r-top-right').appendChild(markRow(li));   // after _t, so a search doesn't find the buttons' words
 });
 function far(mi){return mi<.1?Math.max(50,Math.round(mi*5280/50)*50)+' ft':mi.toFixed(mi<10?1:0)+' mi';}
 function areaCount(nta){
@@ -283,14 +282,10 @@ function updateHud(nta, color){
   hud.appendChild(xBtn);
   hud.hidden=false;
 }
-function syncAreaPills(){
-  topAreas.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-area')===pick.area?'true':'false'); });
-}
 function setAreaFilter(nta){
   pick.area=nta||'';
   if(areaSel) areaSel.value=pick.area;
   activeArea=pick.area;
-  syncAreaPills();
   apply(true);
 }
 function styleAreas(){
@@ -361,6 +356,8 @@ function apply(fit){
   secs.forEach(function(s){s.hidden=!!near||useFlat||![].some.call(s.querySelectorAll('li'),function(li){return li._ok;});});
   var filtered=words.length||!kinds.bib||!kinds.past||kinds.starred||kinds.paststar||kinds.famous||pick.city||pick.food||pick.area||pick.line||pick.price||pick.good||pick.list||near;
   note.textContent=!n?'No restaurant matches. Try clearing a filter or fewer letters.':filtered?n+(n===1?' restaurant':' restaurants')+(pick.area&&AREAS[pick.area]?' in '+(AREAS[pick.area].label||pick.area):'')+(pick.line?' near the '+pick.line+' train':'')+(near?', closest first':''):'';
+  var used=['stars','city','food','area','line','price','good'].filter(function(k){return pick[k];}).length+(sortBy==='default'?0:1);
+  foldBtn.textContent=used?'Filters ('+used+')':'Filters';
   draw(fit);
   if(pick.area) updateHud(pick.area); else if(activeArea) updateHud(activeArea);
   marks();
@@ -396,12 +393,10 @@ function start(){
     var bl=li.querySelector('.r-blurb');
     if(bl){var bCopy=document.createElement('div'); bCopy.className='r-pop-blurb'; bCopy.textContent=bl.textContent; d.appendChild(bCopy);}
     var links=document.createElement('div'); links.className='r-pop-links';
-    var gm=li.querySelector('a.r-gmaps'); if(gm){var g2=gm.cloneNode(true); g2.className=''; links.appendChild(g2);}
-    var rs=li.querySelector('a.r-res'); if(rs){var r2=rs.cloneNode(true); r2.className=''; links.appendChild(r2);}
-    var wb=li.querySelector('a.r-web'); if(wb){links.appendChild(wb.cloneNode(true));}
-    var hl=li.querySelector('a.r-hood-lk'); if(hl){links.appendChild(hl.cloneNode(true));}
+    var rs=li.querySelector('a.r-res'); if(rs){var r2=rs.cloneNode(true); r2.className='r-pop-res'; links.appendChild(r2);}
+    var g2=li.querySelector('a.r-gmaps').cloneNode(true); g2.className=''; links.appendChild(g2);
     var gd=li.querySelector('.r-good'); if(gd){var gCopy=document.createElement('div'); gCopy.className='r-pop-meta'; gCopy.textContent=gd.textContent; d.appendChild(gCopy);}
-    d.appendChild(links); d.appendChild(markRow(li)); li._pop=d; li._sign=s||'';
+    kEl.appendChild(markRow(li)); d.appendChild(links); li._pop=d; li._sign=s||'';
     li._baseZ=kind==='famous'?0:kind==='past'||kind==='paststar'?300:branch?400:500;
     var pin=L.marker(li._ll,{icon:L.divIcon({className:'',html:'<div class="r-pin '+kind+(branch?' branch':'')+'" style="width:'+w+'px;height:'+w+'px">'+s+'</div>',iconSize:[w,w],iconAnchor:[w/2-(n-1)*20,w/2],popupAnchor:[(n-1)*20,-w/2]}),title:li._name+' ('+li._areaLabel+')',alt:li._name+', '+topTxt,zIndexOffset:li._baseZ}).bindPopup(d,{maxWidth:270,maxHeight:Math.max(200,box.clientHeight-(box.clientHeight<420?110:170)),autoPanPaddingTopLeft:[box.clientHeight<420?46:56,box.clientHeight<420?8:64],autoPanPaddingBottomRight:[12,12]});
     pin.on('mouseover click popupopen',function(){ highlightArea(li._area, KIND_COLOR[kind]); });
@@ -431,7 +426,7 @@ if(areaSel) areaSel.addEventListener('change',function(){setAreaFilter(areaSel.v
 if(lineSel) lineSel.addEventListener('change',function(){pick.line=lineSel.value; apply(true);});
 if(sortSel) sortSel.addEventListener('change',function(){apply(false);});
 if(areasBtn) areasBtn.addEventListener('click',function(){showAreas=!showAreas; areasBtn.setAttribute('aria-pressed',showAreas?'true':'false'); styleAreas();});
-topAreas.forEach(function(b){ b.addEventListener('click',function(){ var a=b.getAttribute('data-area'); setAreaFilter(pick.area===a?'':a); }); });
+foldBtn.addEventListener('click',function(){fold.hidden=!fold.hidden; foldBtn.setAttribute('aria-expanded',fold.hidden?'false':'true');});
 document.querySelectorAll('.dp-chips .ch-qk').forEach(function(b){b.addEventListener('click',function(){
   var k=b.getAttribute('data-dk'), v=b.getAttribute('data-v'); if(k==='kind') kinds[v]=!kinds[v]; else pick[k]=pick[k]===v?'':v;
   if(k==='stars'&&pick.stars) kinds={starred:true}; if(!kinds.starred) pick.stars='';
@@ -467,16 +462,16 @@ function showEvents(){
   items.forEach(function(li){
     var rows=(evs.r[li._code]||[]).map(function(x){return {e:evs.e[x[0]],walk:x[1]};}).filter(function(x){return x.e[3]>now;});
     if(!rows.length) return;
-    var day=rows[0].e[5]; rows=rows.filter(function(x){return x.e[5]===day;}).slice(0,2).sort(function(a,b){return a.e[3]-b.e[3];});
+    var day=rows[0].e[5]; rows=rows.filter(function(x){return x.e[5]===day;}).slice(0,1).sort(function(a,b){return a.e[3]-b.e[3];});
     [li,li._pop].forEach(function(at){
       if(!at) return;
       var box=document.createElement('div'); box.className='r-ev';
-      var h=document.createElement('b'); h.textContent=(day===today?'Tonight':new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}))+', a short walk away'; box.appendChild(h);
-      rows.slice(0,at===li?2:1).forEach(function(x){   // one on a pin, where there's less room
+      var h=document.createElement('b'); h.textContent=(day===today?'Tonight':new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}))+' nearby'; box.appendChild(h);
+      rows.forEach(function(x){
         var a=document.createElement('a'), sm=document.createElement('small'); a.href='../e/'+x.e[0]+'/'; a.textContent=x.e[4]+' · '+x.e[1];
         sm.textContent=x.e[2]+' · '+x.walk+' min walk'; a.appendChild(sm); box.appendChild(a);
       });
-      at.insertBefore(box,at===li?at.querySelector('.r-mark'):null);   // last on a pin, so its buttons show without scrolling
+      at.insertBefore(box,at===li?li.querySelector('.r-do'):null);   // last on a pin, so its buttons show without scrolling
     });
     if(li._pin&&li._pin.isPopupOpen()) li._pin.getPopup().update();
   });
@@ -743,25 +738,13 @@ def _area_shapes(places):
     return out
 
 
-_NO_RESERVE_RE = re.compile(r"\b(hot dogs?|bakery|tacos|jewish deli|appetizing|diner)\b|^bar$", re.I)
 _LINE_ORDER = "1234567ACEBDFMGLJZNQRW"
 
 
 _BOOKERS = (("resy.com", "Resy"), ("opentable.com", "OpenTable"), ("exploretock.com", "Tock"), ("sevenrooms.com", "SevenRooms"), ("yelp.com", "Yelp"))
 
 
-def reserve_url(r):
-    """The place's own booking page ("book"), else a web search for one, or None for walk-in counter spots."""
-    if r.get("book"):
-        return r["book"]
-    if not r.get("stars") and _NO_RESERVE_RE.search(r.get("food") or ""):
-        return None
-    return "https://www.google.com/search?q=" + quote_plus(f"reserve {r['name']} {r['area']} NYC")
-
-
 def _reserve_label(r):
-    if not r.get("book"):
-        return "Booking info ↗"
     host = urlparse(r["book"]).hostname or ""
     return next((f"Reserve on {name} ↗" for d, name in _BOOKERS if host == d or host.endswith("." + d)), "Reserve ↗")
 
@@ -801,10 +784,10 @@ def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
         details_parts.append(f'<span class="r-good">{" · ".join(x for x in (price, "Good for " + ", ".join(good) if good else "") if x)}</span>')
     if r.get("founded"):
         details_parts.append(f'<span>Est. {r["founded"]}</span>')
-    if r.get("phone"):
-        details_parts.append(f'<span>📞 {escape(r["phone"])}</span>')
+    tel = re.sub(r"[^\d+]", "", r.get("phone") or "")
+    phone_html = f'<a href="tel:{tel}">{escape(r["phone"])}</a>' if tel else ""
     details_html = f'<div class="r-details">{"".join(details_parts)}</div>' if details_parts else ""
-    res_u = reserve_url(r)
+    res_u = r.get("book")
     res_html = (f'<a class="r-res" href="{escape(res_u)}" target="_blank" rel="noopener" aria-label="{_reserve_label(r).removesuffix(" ↗")}: {escape(r["name"])}">{_reserve_label(r)}</a>'
                 if res_u else "")
     web_html = f'<a class="r-web" href="{escape(r["website"])}" target="_blank" rel="noopener">Website ↗</a>' if r.get("website") else ""
@@ -815,13 +798,13 @@ def _item(r, guide, kind, nta, hood_slug, sub_html, lines):
     return (f'<li class="{kind}{" branch" if r.get("of") else ""}" data-kind="{kind}"{" data-famous" if r.get("readers") else ""} data-stars="{r.get("stars") or ""}" id="{place_id(r)}" data-code="{code(r)}" data-price="{r.get("price", "")}" data-good="{" ".join(r.get("good", ()))}" '
             f'data-city="{r["boro"]}" data-foods="{foods}" data-area="{escape(nta or "")}" data-area-label="{escape(r["area"])}" '
             f'data-lines="{escape(" ".join(lines))}" data-ll="{r["ll"][0]:.5f},{r["ll"][1]:.5f}">'
-            f'<div class="r-top"><span>{_top(r, guide, kind)}</span><span class="r-top-right">{grade_html}<span class="r-mi"></span></span></div>'
+            f'<div class="r-top"><span>{_top(r, guide, kind)}</span><span class="r-top-right"><span class="r-mi"></span></span></div>'
             f'<h3>{escape(r["name"])}</h3><p>{escape(line)}</p>{award}{sub_html}{blurb_html}{details_html}'
-            f'<div class="r-do">'
-            f'<a class="r-gmaps" href="{escape(maps_url(r))}" target="_blank" rel="noopener" aria-label="{escape(r["name"])}, {escape(r["addr"])}, on Google Maps">Google Maps &amp; Reviews ↗</a>'
-            f'{res_html}'
+            f'<div class="r-do">{res_html}'
+            f'<a class="r-gmaps" href="{escape(maps_url(r))}" target="_blank" rel="noopener" aria-label="{escape(r["name"])}, {escape(r["addr"])}, on Google Maps">Reviews ↗</a>'
+            f'<details class="r-more"><summary>More</summary><div>'
             f'<button type="button" data-show aria-label="Show {escape(r["name"])}, {escape(r["addr"])}, on the map">Show on map</button>'
-            f'{web_html}{wiki_html}{hood_html}</div></li>')
+            f'{web_html}{phone_html}{wiki_html}{hood_html}{grade_html}</div></details></div></li>')
 
 
 def body_html(data):
@@ -869,12 +852,6 @@ def body_html(data):
         f'<option value="{escape(rt)}">{escape(rt)} train ({line_counts[rt]})</option>'
         for rt in ordered_lines
     )
-    top_area_pills = "".join(
-        f'<button type="button" class="r-area-pill" data-area="{escape(nta)}" aria-pressed="false">'
-        f'{escape(areas[nta]["label"])} <span>{cnt}</span></button>'
-        for nta, cnt in nta_counts.most_common(10) if nta in areas
-    )
-
     def chips(key, pairs, label):
         return (f'<div class="dp-chips" role="group" aria-label="{label}">' + "".join(
             f'<button type="button" class="ch-qk" data-dk="{key}" data-v="{k}" aria-pressed="{str(k in ("bib", "past")).lower()}">{escape(lbl)}</button>' for k, lbl in pairs) + "</div>")
@@ -883,14 +860,16 @@ def body_html(data):
     month = date.fromisoformat(data["readers_month"] + "-01")
     areas_json = json.dumps(areas, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f"""<section class="ch-hero"><div class="ch-hero-inner">
-  <div class="ch-hero-top"><h1>Michelin &amp; Iconic NYC Eats</h1><p class="ch-sub">Bib Gourmands, starred dining rooms, past winners and famous NYC spots on one map. Filter by cuisine, neighborhood or subway line.</p>
-  <div class="ch-stats"><span><strong>{len(data["bib"])}</strong> Bib Gourmands{"" if current == len(data["bib"]) else f" ({current} in {guide})"}</span><span><strong>{len(starred)}</strong> Michelin-starred</span><span><strong>{len(past) + len(past_starred)}</strong> past winners</span><span><strong>{len(famous)}</strong> iconic spots</span><span><strong>{len(areas)}</strong> neighborhoods</span></div></div>
+  <div class="ch-hero-top"><h1>Michelin &amp; Iconic NYC Eats</h1><p class="ch-sub">Bib Gourmands, starred restaurants and famous spots, with what’s on near each one tonight.</p></div>
 </div></section>
 <div class="dp-wrap">
   <div class="dp-bar">
     <input class="v-find" id="r-find" type="search" placeholder="Name, cuisine, neighborhood, subway…" aria-label="Find a restaurant">
     <button type="button" class="ch-qk" id="dp-near" aria-pressed="false">Near me</button>
-    <button type="button" class="ch-qk" id="r-areas-btn" aria-pressed="true">Show areas</button>
+    <button type="button" class="ch-qk" id="r-filters" aria-expanded="false" aria-controls="r-fold">Filters</button>
+  </div>
+  <div class="r-chips">{kinds}</div>
+  <div class="r-fold" id="r-fold" hidden>
     <div class="r-selects">
       <select class="r-sel" id="r-food" aria-label="Filter by cuisine">{food_opts}</select>
       <select class="r-sel" id="r-area" aria-label="Filter by neighborhood">{area_opts}</select>
@@ -905,11 +884,10 @@ def body_html(data):
         <option value="area">Sort: Neighborhood</option>
       </select>
     </div>
+    <div class="r-chips">{chips("stars", [("3", "3 stars"), ("2", "2 stars"), ("1", "1 star")], "Michelin stars")}
+    {chips("city", [b for b in BOROUGHS if b[0] in used], "Borough")}
+    <button type="button" class="ch-qk" id="r-areas-btn" aria-pressed="true">Neighborhood outlines</button></div>
   </div>
-  <div class="r-chips">{kinds}
-  {chips("stars", [("3", "3 stars"), ("2", "2 stars"), ("1", "1 star")], "Michelin stars")}
-  {chips("city", [b for b in BOROUGHS if b[0] in used], "Borough")}</div>
-  <div class="r-top-areas" role="group" aria-label="Top neighborhoods"><span class="r-top-areas-lbl">Top areas</span>{top_area_pills}</div>
   <div class="r-mine" id="r-mine"><p role="status"></p>
     <button type="button" data-list="want" hidden>Want to go <span></span></button><button type="button" data-list="been" hidden>Been <span></span></button>
     <button type="button" id="r-share" hidden>Share your list</button><button type="button" id="r-add" hidden>Add these to my list</button><button type="button" id="r-all" hidden>Show every place</button></div>
