@@ -6608,7 +6608,7 @@ def scrape_new_school(url, ua):
     return events
 
 
-def scrape_nitehawk_cinema(url, ua):
+def scrape_nitehawk_cinema(url, ua, days_ahead=21):
     """Nitehawk Cinema (Williamsburg & Prospect Park) direct showtimes and ticketing."""
     base_url = url or "https://nitehawkcinema.com/williamsburg/"
     try:
@@ -6617,11 +6617,19 @@ def scrape_nitehawk_cinema(url, ua):
     except Exception:
         return []
     soup = BeautifulSoup(resp.text, "html.parser")
-    date_links = [a.get("href") for a in soup.find_all("a") if a.get("href") and re.search(r"/\d{4}-\d{2}-\d{2}/\d+/", a.get("href"))]
+    # The page links only the next three days, but its date picker lists every day with a show.
+    today = datetime.now(EASTERN).date()
+    m_dates = re.search(r'nhScheduledDates"?\]?\s*=\s*(\[[^\]]*\])', resp.text)
+    offsets = {}
+    for ds in re.findall(r"\d{4}-\d{2}-\d{2}", m_dates.group(1)) if m_dates else []:
+        offsets[ds] = (datetime.strptime(ds, "%Y-%m-%d").date() - today).days
+    date_links = [f"{base_url.rstrip('/')}/{ds}/{n}/" for ds, n in sorted(offsets.items()) if 0 <= n <= days_ahead]
+    if not date_links:
+        date_links = [a.get("href") for a in soup.find_all("a") if a.get("href") and re.search(r"/\d{4}-\d{2}-\d{2}/\d+/", a.get("href"))]
     if not date_links:
         date_links = [base_url]
     else:
-        date_links = list(dict.fromkeys(date_links))[:7]
+        date_links = list(dict.fromkeys(date_links))[:days_ahead + 1]
 
     venue_name = "Nitehawk Cinema Williamsburg" if "williamsburg" in base_url else "Nitehawk Cinema Prospect Park"
     address = "136 Metropolitan Ave, Brooklyn, NY 11249" if "williamsburg" in base_url else "188 Prospect Park West, Brooklyn, NY 11215"
@@ -6629,7 +6637,10 @@ def scrape_nitehawk_cinema(url, ua):
     events = []
     seen = set()
     regular_rows = []
-    for durl in date_links:
+    later_movies = []  # untagged films found on day pages; the home page lists only the next few days
+    for i, durl in enumerate(date_links):
+        if i:
+            time.sleep(0.5)
         m_date = re.search(r"/(\d{4}-\d{2}-\d{2})/", durl)
         day_str = m_date.group(1) if m_date else datetime.now(EASTERN).strftime("%Y-%m-%d")
         try:
@@ -6652,6 +6663,8 @@ def scrape_nitehawk_cinema(url, ua):
                 continue
             # Untagged showings are the regular run (/film/ only); Brunch, 35mm, Q&As etc. are specials.
             tag_label = pills[0] if pills else None
+            if not tag_label:
+                later_movies.append(m_a["href"].split("?")[0])
             for btn in sc.select(".showtime-button-row a"):
                 time_txt = btn.text.strip().split("\n")[0].strip()
                 tix_url = btn.get("href") or durl
@@ -6692,8 +6705,8 @@ def scrape_nitehawk_cinema(url, ua):
     # run. Repertory ticket types mark revival screenings; the rest are the regular run.
     special_urls = {e["url"] for e in events}
     movie_urls = list(dict.fromkeys(
-        a["href"] for a in soup.find_all("a", href=True)
-        if re.search(r"/movies/[\w-]+/?$", a["href"]) and base_url.rstrip("/") in a["href"]))[:30]
+        href for href in [a["href"] for a in soup.find_all("a", href=True)] + later_movies
+        if re.search(r"/movies/[\w-]+/?$", href) and base_url.rstrip("/") in href))[:30]
     for murl in movie_urls:
         time.sleep(0.5)
         try:
