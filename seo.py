@@ -1353,7 +1353,7 @@ def render_hub_page(slug, dated, site_url=None, max_events=120, info_out=None):
     elif hub.get("style") == dance_hub.SLUG:
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
         hero, filters, body = dance_hub.render_body(events, city_of, _is_event_free, files_out=files_out, limit=max_events, scene=hub.get("scene"))
-        extra_head, extra_css, foot_js = dance_hub.HEAD, dance_hub.CSS, dance_hub.JS
+        extra_head, extra_css, foot_js = dance_hub.head(hub.get("scene")), dance_hub.CSS, dance_hub.JS
         body_tag = f'<body class="comedy-hub ch-{dance_hub.SLUG} look">'
     elif hub.get("style") in comedy_hub.PROFILES:  # comedy, music, edm, markets, kids, theater: one layout (comedy_hub.py)
         files_out = info_out.setdefault("files", {}) if info_out is not None else None
