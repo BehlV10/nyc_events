@@ -33,8 +33,10 @@ class NewSourceDetails(unittest.TestCase):
 
     def test_arcadia(self):
         v = source("Arcadia Weekly")
-        events = v["scraper"](v["url"], v["ua"], **v["kwargs"])
-        self.assertTrue(events or datetime.now(S.EASTERN).year > 2027)
+        today = datetime.now(S.EASTERN).date()   # its own run ends Dec 31, 2027, so read it over the coming weeks
+        run = {**v["kwargs"], "start": today.isoformat(), "end": (today + timedelta(days=21)).isoformat()}
+        events = v["scraper"](v["url"], v["ua"], **run)
+        self.assertTrue(events)
         for e in events:
             start = datetime.fromisoformat(e["date"]).astimezone(S.EASTERN)
             self.assertEqual((start.weekday(), start.hour, e["category"]), (1, 20, "gaming"))
