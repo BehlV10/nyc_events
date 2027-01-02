@@ -4235,6 +4235,36 @@
    "name": "IGC Hospitality",
    "category": "nightlife",
    "added": "2026-12-26"
+  },
+  {
+   "id": "122053891171",
+   "name": "420 Bar & Lounge",
+   "category": "nightlife"
+  },
+  {
+   "id": "12005295901",
+   "name": "Gotham Chorus",
+   "category": "music"
+  },
+  {
+   "id": "8172404165",
+   "name": "Murray's Cheese",
+   "category": "food"
+  },
+  {
+   "id": "122049986025",
+   "name": "Bedford Ave Comedy Club",
+   "category": "comedy"
+  },
+  {
+   "id": "121899733569",
+   "name": "S.Q.U.A.B.",
+   "category": "arts"
+  },
+  {
+   "id": "121429543115",
+   "name": "Davidoo Productions & Friends",
+   "category": "nightlife"
   }
  ],
  "excluded": [

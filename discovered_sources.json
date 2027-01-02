@@ -2219,6 +2219,144 @@
       "scraper": "tribe",
       "default_category": "community",
       "added": "2026-12-26"
+    },
+    {
+      "name": "Terraza 7",
+      "url": "https://www.terraza7.com/events",
+      "scraper": "wix",
+      "category": "music"
+    },
+    {
+      "name": "NYC American Guild of Organists",
+      "url": "https://nycago.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "Columbia Lions Baseball",
+      "url": "https://gocolumbialions.com/sports/baseball/schedule",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "Conference House Park",
+      "url": "https://conferencehouse.org/events/",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "Fordham Rams Baseball",
+      "url": "https://fordhamsports.com/sports/baseball/schedule",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "Grace Church",
+      "url": "https://gracechurchnyc.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "Manhattan Association of Cabarets",
+      "url": "https://macnyc.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "Lower Manhattan Cultural Council",
+      "url": "https://lmcc.net/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "arts"
+    },
+    {
+      "name": "Southern Blvd BID",
+      "url": "https://www.sobobid.org/events",
+      "scraper": "wix",
+      "category": "community"
+    },
+    {
+      "name": "FMDG Music School",
+      "url": "https://fmdgmusicschool.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "Zinc Bar",
+      "url": "https://www.zincbar.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "Livingston Masonic Library",
+      "url": "https://nymasoniclibrary.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "West Harlem Arts Alliance",
+      "url": "https://whaanyc.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "arts"
+    },
+    {
+      "name": "Potluck Asian America",
+      "url": "https://potluckasianamerica.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "arts"
+    },
+    {
+      "name": "Glow Cultural Center",
+      "url": "https://glownyc.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "arts"
+    },
+    {
+      "name": "Alison Cook Beatty Dance",
+      "url": "https://www.alisoncookbeattydance.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "arts"
+    },
+    {
+      "name": "Wagner Society of New York",
+      "url": "https://wagnersocietyny.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "Lab/Shul",
+      "url": "https://www.labshul.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "NYC Jewish Social",
+      "url": "https://jewishsocial.nyc/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "Parle NY",
+      "url": "https://parleny.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "ASIFA-East",
+      "url": "https://asifaeast.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "film"
+    },
+    {
+      "name": "Craig Newmark Graduate School of Journalism",
+      "url": "https://www.journalism.cuny.edu/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "talks"
+    },
+    {
+      "name": "Farm.One",
+      "url": "https://farm.one/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "food"
     }
   ],
   "pending": [
