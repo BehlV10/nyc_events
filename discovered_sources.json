@@ -2357,6 +2357,294 @@
       "url": "https://farm.one/wp-json/tribe/events/v1/events",
       "scraper": "tribe",
       "category": "food"
+    },
+    {
+      "name": "Hunters Point Parks & LIC Calendar",
+      "url": "https://hpl.nyc/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "FAMA New York",
+      "url": "https://www.famanewyork.com/events",
+      "scraper": "wix",
+      "category": "nightlife"
+    },
+    {
+      "name": "The Gerda Lissner Foundation",
+      "url": "https://gerdalissner.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "Brooklyn Ceramic Arts Tour",
+      "url": "https://brooklynceramicartstour.com/events",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Urban Bush Women",
+      "url": "https://urbanbushwomen.org/calendar",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Fort Hamilton Distillery",
+      "url": "https://www.forthamilton.com/upcomingevents",
+      "scraper": "squarespace",
+      "category": "food"
+    },
+    {
+      "name": "New Amsterdam Musical Association",
+      "url": "https://www.namaharlem.org/events-1",
+      "scraper": "wix",
+      "category": "music"
+    },
+    {
+      "name": "YogaSole",
+      "url": "https://yogasole.com/events",
+      "scraper": "squarespace",
+      "category": "wellness"
+    },
+    {
+      "name": "Milton Resnick and Pat Passlof Foundation",
+      "url": "https://www.resnickpasslof.org/events",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "GALLIM",
+      "url": "https://www.gallim.org/upcoming-events",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Macy Art Gallery",
+      "url": "https://www.macyartgallery.com/gallery-schedule",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Sanitation Foundation",
+      "url": "https://www.sanitationfoundation.org/upcoming-events",
+      "scraper": "squarespace",
+      "category": "outdoors"
+    },
+    {
+      "name": "Open Plans",
+      "url": "https://www.openplans.org/events",
+      "scraper": "squarespace",
+      "category": "community"
+    },
+    {
+      "name": "Sons of the Revolution",
+      "url": "https://www.sonsoftherevolution.org/calendar",
+      "scraper": "squarespace",
+      "category": "community"
+    },
+    {
+      "name": "The Gowanus Studio Space",
+      "url": "https://www.gowanusstudio.org/member-events",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Open Hearts Initiative",
+      "url": "https://openheartsinitiative.org/events",
+      "scraper": "squarespace",
+      "category": "community"
+    },
+    {
+      "name": "Brooklyn Classical Guitar Society",
+      "url": "https://www.bkcgs.org/upcoming-events",
+      "scraper": "squarespace",
+      "category": "music"
+    },
+    {
+      "name": "Carroll Gardens Association",
+      "url": "https://www.carrollgardensassociation.com/events",
+      "scraper": "squarespace",
+      "category": "community"
+    },
+    {
+      "name": "Arise Yoga Brooklyn",
+      "url": "https://www.arise.yoga/brooklyn-events-list",
+      "scraper": "squarespace",
+      "category": "wellness"
+    },
+    {
+      "name": "Blues Dance New York",
+      "url": "https://calendar.google.com/calendar/ical/1e9b52lqfh7sqvt57e74e4orms%40group.calendar.google.com/public/basic.ics",
+      "scraper": "ical",
+      "category": "music"
+    },
+    {
+      "name": "APA NYM",
+      "url": "https://www.nyplanning.org/events-calender",
+      "scraper": "squarespace",
+      "category": "talks"
+    },
+    {
+      "name": "Klub 45",
+      "url": "https://www.klub45nyc.com/",
+      "scraper": "squarespace",
+      "category": "music"
+    },
+    {
+      "name": "CO/LAB Theater Group",
+      "url": "https://www.colabtheatergroup.com/shows-events",
+      "scraper": "squarespace",
+      "category": "theater"
+    },
+    {
+      "name": "Brooklyn-Queens NOW",
+      "url": "https://brooklynqueensnow.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "Hunter College Art Galleries",
+      "url": "https://huntercollegeartgalleries.org/calendar",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Lower East Side Ecology Center",
+      "url": "https://www.lesecologycenter.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "outdoors"
+    },
+    {
+      "name": "Gamelan Dharma Swara",
+      "url": "https://www.dharmaswara.org/calendar",
+      "scraper": "squarespace",
+      "category": "music"
+    },
+    {
+      "name": "SAY: The Stuttering Association for the Young",
+      "url": "https://say.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "theater"
+    },
+    {
+      "name": "Loisaida Center",
+      "url": "https://loisaida.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "Resident NYC",
+      "url": "https://www.meetresident.com/reservations",
+      "scraper": "squarespace",
+      "category": "food"
+    },
+    {
+      "name": "Duane Park",
+      "url": "https://www.duaneparknyc.com/livecalendar",
+      "scraper": "squarespace",
+      "category": "nightlife"
+    },
+    {
+      "name": "Yoga Space NYC",
+      "url": "https://www.yogaspace.nyc/events",
+      "scraper": "squarespace",
+      "category": "wellness"
+    },
+    {
+      "name": "The National Institute of Social Sciences",
+      "url": "https://www.socialsciencesinstitute.org/upcoming-events",
+      "scraper": "squarespace",
+      "category": "talks"
+    },
+    {
+      "name": "Story Collider NYC",
+      "url": "https://www.storycollider.org/tickets",
+      "scraper": "squarespace",
+      "category": "talks"
+    },
+    {
+      "name": "Green Space LIC",
+      "url": "https://www.greenspacestudio.org/performances-1",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Brooklyn Taxidermy",
+      "url": "https://www.brooklyntaxidermy.com/events/classes",
+      "scraper": "squarespace",
+      "category": "workshops"
+    },
+    {
+      "name": "Salt Marsh Alliance",
+      "url": "https://saltmarshalliance.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "outdoors"
+    },
+    {
+      "name": "RSCDS New York",
+      "url": "https://www.rscdsnewyork.org/all-events",
+      "scraper": "squarespace",
+      "category": "dance"
+    },
+    {
+      "name": "CUNY School of Law",
+      "url": "https://www.law.cuny.edu/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "talks"
+    },
+    {
+      "name": "Staten Island JCC",
+      "url": "https://www.sijcc.org/calendar",
+      "scraper": "squarespace",
+      "category": "community"
+    },
+    {
+      "name": "Haiti Cultural Exchange",
+      "url": "https://haiticulturalx.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "arts"
+    },
+    {
+      "name": "The Women's Club of Forest Hills",
+      "url": "https://wcforesthills.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "community"
+    },
+    {
+      "name": "Cora Dance",
+      "url": "https://coradance.org/calendar",
+      "scraper": "squarespace",
+      "category": "dance"
+    },
+    {
+      "name": "Clay Space Ceramic Center",
+      "url": "https://www.clayspacebk.com/events",
+      "scraper": "html_cards",
+      "category": "workshops"
+    },
+    {
+      "name": "GO Latin Dance NYC",
+      "url": "https://www.eventbrite.com/api/v3/organizers/31559032585/events/",
+      "scraper": "eventbrite_org",
+      "category": "dance"
+    },
+    {
+      "name": "Awita New York",
+      "url": "https://awomaninthearts.com/applications",
+      "scraper": "squarespace",
+      "category": "arts"
+    },
+    {
+      "name": "Melanin & Mimosas NYC",
+      "url": "https://www.melaninmimosas.com/",
+      "scraper": "squarespace",
+      "category": "nightlife"
+    },
+    {
+      "name": "New Yorkers United for Child Care",
+      "url": "https://www.united4childcare.org/events",
+      "scraper": "squarespace",
+      "category": "community"
     }
   ],
   "pending": [
