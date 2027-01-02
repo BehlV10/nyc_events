@@ -251,7 +251,7 @@ def outside_area(text, lat=None, lng=None):
         return "outside_other"
     if not (39.0 <= y <= 42.2 and -75.6 <= x <= -71.8):
         return "outside_other"
-    if 40.665 <= y <= 40.7365 and -74.115 <= x <= -74.025:
+    if (40.665 <= y <= 40.7365 and -74.115 <= x <= -74.025) or (40.7365 < y <= 40.758 and -74.085 <= x <= -74.041):
         return "jersey_city"
     if x < -74.05 or (x < -73.93 and y < 41.0 and y > 40.6):
         return "nj"

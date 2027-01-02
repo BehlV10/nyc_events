@@ -2,6 +2,10 @@
  "_doc": "Meetup groups read from their own event pages (scrape_meetup) in addition to the keyword searches, so each group's full upcoming list is included. Built from groups seen with 5+ upcoming NYC events; edit freely.",
  "groups": [
   {
+   "slug": "jersey-city-bitcoin",
+   "category": "community"
+  },
+  {
    "slug": "ccccc-nyc",
    "category": "community"
   },

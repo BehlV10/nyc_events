@@ -21600,6 +21600,39 @@ def scrape_smithmade_events(url, ua, venue="Porta Jersey City", address="135 New
     ))
 
 
+def scrape_tockify(url, ua, calname=None, page_url=None, venue=None, address=None, default_category=None, max_events=50):
+    """Tockify public JSON calendar API (https://tockify.com/api/ngevent?calname=...)."""
+    import calendar_readers
+    from urllib.parse import parse_qs, urlparse
+    parsed = urlparse(url)
+    qs = parse_qs(parsed.query)
+    cal = calname or (qs.get("calname") or [""])[0]
+    if not cal:
+        parts = [p for p in parsed.path.split("/") if p]
+        cal = parts[0] if parts else ""
+    now_ms = int(time.time() * 1000)
+    api_url = f"https://tockify.com/api/ngevent?calname={cal}&startms={now_ms}&max={int(max_events)}"
+    raw = fetch_text(api_url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_tockify(
+        raw, calname=cal, page_url=page_url or url,
+        default_venue=venue, default_address=address, default_category=default_category,
+    ))
+
+
+def scrape_dungeon_books(url, ua):
+    """Dungeon Books (Jersey City) /events page."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_dungeon_books(page, url))
+
+
+def scrape_lsc_after_dark(url, ua):
+    """Liberty Science Center — LSC After Dark (/explore/lsc-after-dark)."""
+    import calendar_readers
+    page = fetch_text(url, headers={"User-Agent": ua})[1]
+    return _dedupe_future(calendar_readers.parse_lsc_after_dark(page, url))
+
+
 _ALL_VENUES = [
     # Megasites & Aggregators
     {"name": "DoNYC Citywide", "url": "https://donyc.com/events", "ua": UA_CHROME, "scraper": scrape_donyc_calendar, "default_category": None},
@@ -21846,6 +21879,34 @@ _ALL_VENUES = [
      "kwargs": {"link_re": r"/events/six26/\d+", "max_pages": 20, "venue": "Six26", "address": "128 Christopher Columbus Dr, Jersey City, NJ 07302"}},
     {"name": "The Ashford (Jersey City)", "url": "https://www.tickettailor.com/events/theashfordjc", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "nightlife",
      "kwargs": {"link_re": r"/events/theashfordjc/\d+", "max_pages": 20, "venue": "The Ashford", "address": "145 Newark Ave, Jersey City, NJ 07302"}},
+    # Direct Jersey City calendars & organizers (massive JC sweep)
+    {"name": "Barrow Mansion (Jersey City)", "url": "https://barrowmansion.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_tribe_events_api, "default_category": "community",
+     "kwargs": {"only_nyc": False}},
+    {"name": "Jersey City Arts Council (Tockify)", "url": "https://tockify.com/api/ngevent?calname=jcartevents", "ua": UA_CHROME, "scraper": scrape_tockify, "default_category": "art",
+     "kwargs": {"calname": "jcartevents", "page_url": "https://jerseycityartscouncil.org/calendar"}},
+    {"name": "Dungeon Books (Jersey City)", "url": "https://dungeonbooks.com/events", "ua": UA_CHROME, "scraper": scrape_dungeon_books, "default_category": "books"},
+    {"name": "Liberty Science Center — LSC After Dark (Jersey City)", "url": "https://lsc.org/explore/lsc-after-dark", "ua": UA_CHROME, "scraper": scrape_lsc_after_dark, "default_category": "nightlife"},
+    {"name": "Speranza Theatre Company (Jersey City)", "url": "https://www.speranzatheatre.com/", "ua": UA_CHROME, "scraper": scrape_wix_events, "default_category": "theater",
+     "kwargs": {"venue": "Speranza Theatre Company", "address": "Jersey City, NJ"}},
+    {"name": "Hidden Grounds Chai & Coffee House (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/6215974355/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "food_drink", "kwargs": {"only_nyc": False}},
+    {"name": "Rug Swoosh Tufting Studio (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/77109221463/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
+    {"name": "SMUSH Gallery Eventbrite (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/72919396563/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
+    {"name": "Kate Lawlor Comedy (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/64390610063/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy", "kwargs": {"only_nyc": False}},
+    {"name": "Hudson Pride Center (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/16434779752/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "Hudson County Community College (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/83853311933/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "IECC Casa Colombo (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/114887333991/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "Sustainable JC (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/33499322199/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "Besties Events (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/114605968121/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "community", "kwargs": {"only_nyc": False}},
+    {"name": "Pacing the Pages (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/113847717261/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "books", "kwargs": {"only_nyc": False}},
+    {"name": "Haitian Vinyl Night (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/121817820161/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "music", "kwargs": {"only_nyc": False}},
+    {"name": "Perreo Primero (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/107430368081/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "nightlife", "kwargs": {"only_nyc": False}},
+    {"name": "Sound Of Om (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/110917407681/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "wellness", "kwargs": {"only_nyc": False}},
+    {"name": "Oshun Griot (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/121556945734/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
+    {"name": "Epiphanies in Paradise Events (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/122043378091/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
+    {"name": "Fizzi (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/122078920156/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art", "kwargs": {"only_nyc": False}},
+    {"name": "DJ RYDEOUT (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/15936437606/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "nightlife", "kwargs": {"only_nyc": False}},
+    {"name": "Write with Flights (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/32943156099/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "books", "kwargs": {"only_nyc": False}},
+    {"name": "Violet Garritano / omlife (Jersey City)", "url": "https://www.eventbrite.com/api/v3/organizers/121203746526/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "wellness", "kwargs": {"only_nyc": False}},
     # Direct NYC box offices (Eventbrite & Ticket Tailor) unlocked across NYC
     {"name": "American Folk Art Museum", "url": "https://www.eventbrite.com/api/v3/organizers/81453449673/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "art"},
     {"name": "Brooklyn Poets", "url": "https://www.tickettailor.com/events/brooklynpoets", "ua": UA_CHROME, "scraper": scrape_jsonld_crawl, "default_category": "books",
@@ -23760,10 +23821,11 @@ GENERIC_SCRAPERS = {
     "pools_org": scrape_pools_org,
     "modular_society": scrape_modular_society,
     "patchbay": _own_reader("parse_patchbay"),
+    "tockify": scrape_tockify,
 }
 _DISCOVERED_KWARGS = {"venue", "address", "widget_id", "link_re", "skip_text_re", "own_location",
                       "address_fallback", "drop_zero_price", "site_id", "skip_genres", "genre_venues",
-                      "sections", "default_time", "require_time", "max_pages", "only_nyc"}
+                      "sections", "default_time", "require_time", "max_pages", "only_nyc", "calname", "page_url"}
 
 
 def _discovered_scraper(scraper, venue_name=None, drop_re=None, links=None, category=None, require_place=False,

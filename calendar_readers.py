@@ -2022,5 +2022,186 @@ def parse_smithmade_events(page, url, venue="Porta Jersey City", address="135 Ne
     return events
 
 
+_TOCKIFY_VIRTUAL_RE = re.compile(r"^(?:online|virtual|zoom|webinar)\b", re.I)
+
+
+def _tockify_category(tags, default_category):
+    low = " ".join(str(t).lower() for t in (tags or []))
+    if "comedy" in low:
+        return "comedy"
+    if "dance" in low:
+        return "dance"
+    if "music" in low or "concert" in low or "jazz" in low:
+        return "music"
+    if "theater" in low or "theatre" in low or "stage" in low:
+        return "theater"
+    if "film" in low or "cinema" in low or "movie" in low:
+        return "film"
+    if "literary" in low or "book" in low or "poetry" in low:
+        return "books"
+    if "art" in low or "exhibition" in low or "gallery" in low:
+        return "art"
+    return default_category or "community"
+
+
+def parse_tockify(raw_json, calname, page_url=None, default_venue=None, default_address=None, default_category=None):
+    """Tockify public JSON event feed (/api/ngevent?calname=...)."""
+    data = json.loads(raw_json) if isinstance(raw_json, str) else raw_json
+    items = (data or {}).get("events")
+    if not isinstance(items, list):
+        raise RuntimeError(f"Tockify ({calname}): events list not found (API changed?)")
+    events = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        content = item.get("content") or {}
+        when = item.get("when") or {}
+        start = when.get("start") or {}
+        start_ms = start.get("millis")
+        title = ((content.get("summary") or {}).get("text") or "").strip()
+        if not title or start_ms is None:
+            continue
+        place = (content.get("place") or "").strip() or (default_venue or "")
+        if _TOCKIFY_VIRTUAL_RE.match(place):
+            continue
+        address = (content.get("address") or "").strip() or (default_address or "")
+        if not place and not address:
+            continue
+        try:
+            start_dt = datetime.fromtimestamp(float(start_ms) / 1000.0, timezone.utc)
+        except (TypeError, ValueError, OSError):
+            continue
+        ev_url = ""
+        for cand in (content.get("customButtonLink"), content.get("url")):
+            if isinstance(cand, str) and cand.strip().startswith(("http://", "https://")):
+                ev_url = cand.strip()
+                break
+        if not ev_url:
+            eid = item.get("eid") or {}
+            uid, tid = eid.get("uid"), eid.get("tid")
+            if uid is not None and tid is not None and calname:
+                ev_url = f"https://tockify.com/{calname}/detail/{uid}/{tid}"
+            else:
+                ev_url = page_url or f"https://tockify.com/{calname}/pinboard"
+        desc = ((content.get("description") or {}).get("text") or "").strip()
+        tags = ((content.get("tagset") or {}).get("tags") or {}).get("default") or []
+        e = {
+            "name": title,
+            "date": start_dt.isoformat(),
+            "url": ev_url,
+            "venue": place or address.split(",")[0].strip(),
+            "address": address,
+            "price": None,
+            "time_unknown": bool(when.get("allDay")),
+            "category": _tockify_category(tags, default_category),
+        }
+        end_ms = (when.get("end") or {}).get("millis")
+        if end_ms is not None and float(end_ms) > float(start_ms):
+            try:
+                e["ends_at"] = datetime.fromtimestamp(float(end_ms) / 1000.0, timezone.utc).isoformat()
+            except (TypeError, ValueError, OSError):
+                pass
+        loc = content.get("location") or {}
+        if loc.get("latitude") is not None and loc.get("longitude") is not None:
+            try:
+                e["lat"] = round(float(loc["latitude"]), 6)
+                e["lng"] = round(float(loc["longitude"]), 6)
+            except (TypeError, ValueError):
+                pass
+        if desc:
+            e["description"] = desc[:600]
+        events.append(e)
+    return events
+
+
+_DB_PRICE_RE = re.compile(r"\b(?:Free|(?:From\s+)?\$\d+(?:\.\d{2})?)\b", re.I)
+
+
+def parse_dungeon_books(page, url, venue="Dungeon Books", address="115 Brunswick St, Jersey City, NJ 07302"):
+    """Dungeon Books (Jersey City) /events page: <li data-day='YYYY-MM-DD'> event cards."""
+    soup = BeautifulSoup(page or "", "html.parser")
+    cards = soup.select("li[data-day]")
+    events = []
+    seen = set()
+    for card in cards:
+        raw_day = (card.get("data-day") or "").strip()
+        try:
+            day = date.fromisoformat(raw_day)
+        except ValueError:
+            continue
+        heading = card.find(["h3", "h4"])
+        title = _text(heading)
+        if not title:
+            continue
+        ps = [_text(p) for p in card.find_all("p")]
+        clock = None
+        for ptxt in ps:
+            clock = _clock(ptxt)
+            if clock:
+                break
+        key = (title.lower(), day, clock)
+        if key in seen:
+            continue
+        seen.add(key)
+        link = card.find("a", href=True)
+        ev_url = urljoin(url, link["href"].strip()) if link else url
+        card_text = _text(card)
+        pm = _DB_PRICE_RE.search(card_text)
+        price = pm.group(0) if pm else None
+        if price and price.lower() == "free":
+            price = "Free"
+        cat_label = (ps[0] if ps else "").lower()
+        category = "games" if ("rpg" in cat_label or "game" in cat_label) else "books"
+        img = card.find("img", src=True)
+        img_url = img["src"] if img and img["src"].startswith("http") else None
+        e = _listing(title, day, clock, ev_url, venue, address, price=price, image=img_url)
+        e["category"] = category
+        events.append(e)
+    return events
+
+
+_LSC_TICKET_DATE_RE = re.compile(r"/buy-tickets/lsc-after-dark/(\d{4}-\d{2}-\d{2})\b")
+_LSC_DATE_PARENS_RE = re.compile(r"\s*\((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}[^)]*\)\s*$", re.I)
+
+
+def parse_lsc_after_dark(page, url, venue="Liberty Science Center",
+                         address="222 Jersey City Blvd, Jersey City, NJ 07305"):
+    """Liberty Science Center — LSC After Dark (/explore/lsc-after-dark) 21+ evening events."""
+    soup = BeautifulSoup(page or "", "html.parser")
+    events = []
+    seen = set()
+    for a in soup.find_all("a", href=True):
+        m = _LSC_TICKET_DATE_RE.search(a["href"])
+        if not m:
+            continue
+        try:
+            day = date.fromisoformat(m.group(1))
+        except ValueError:
+            continue
+        ev_url = urljoin(url, a["href"].strip())
+        if (day, ev_url) in seen:
+            continue
+        seen.add((day, ev_url))
+        container = a.find_parent("div", class_="wysiwyg") or a.find_parent(["section", "article", "div"])
+        heading = container.find(["h3", "h2", "h4"]) if container else None
+        raw_title = _LSC_DATE_PARENS_RE.sub("", _text(heading)).strip() if heading else ""
+        if not raw_title:
+            continue
+        title = raw_title if "after dark" in raw_title.lower() else f"LSC After Dark: {raw_title}"
+        desc = None
+        if container:
+            paras = [_text(p) for p in container.find_all("p") if len(_text(p)) >= 40]
+            if paras:
+                desc = paras[0]
+        img = container.find("img", src=True) if container else None
+        img_url = urljoin(url, img["src"]) if img and img["src"].startswith(("http", "/")) else None
+        e = _listing(title, day, (18, 0), ev_url, venue, address, image=img_url, description=desc)
+        e["ends_at"] = _utc(day, (22, 0))
+        e["category"] = "nightlife"
+        events.append(e)
+    return events
+
+
+
 
 

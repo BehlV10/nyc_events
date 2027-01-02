@@ -1212,6 +1212,16 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "the laugh tour comedy club at dorrian's": (40.72740, -74.03550, "Jersey City", "555 Washington Blvd, Jersey City, NJ 07310", "The Laugh Tour Comedy Club at Dorrian's"),
     "dorrian's red hand": (40.72740, -74.03550, "Jersey City", "555 Washington Blvd, Jersey City, NJ 07310", "Dorrian's Red Hand"),
     "battello": (40.72630, -74.03320, "Jersey City", "502 Washington Blvd, Jersey City, NJ 07310", "Battello"),
+    "barrow mansion": (40.71940, -74.04616, "Jersey City", "83 Wayne St, Jersey City, NJ 07302", "Barrow Mansion"),
+    "dungeon books": (40.72294, -74.05103, "Jersey City", "115 Brunswick St, Jersey City, NJ 07302", "Dungeon Books"),
+    "casa colombo": (40.72250, -74.04913, "Jersey City", "380 Monmouth St, Jersey City, NJ 07302", "Casa Colombo"),
+    "italian educational & cultural center at casa colombo": (40.72250, -74.04913, "Jersey City", "380 Monmouth St, Jersey City, NJ 07302", "Casa Colombo"),
+    "nimbus arts center": (40.71948, -74.03870, "Jersey City", "329 Warren St, Jersey City, NJ 07302", "Nimbus Arts Center"),
+    "lokal eatery & bar": (40.72144, -74.03163, "Jersey City", "2 2nd St, Jersey City, NJ 07302", "Lokal Eatery & Bar"),
+    "museum of russian art": (40.71543, -74.03704, "Jersey City", "80 Grand St, Jersey City, NJ 07302", "Museum of Russian Art"),
+    "grace church van vorst": (40.72274, -74.04448, "Jersey City", "39 Erie St, Jersey City, NJ 07302", "Grace Church Van Vorst"),
+    "the thirsty quaker": (40.72746, -74.04842, "Jersey City", "492 Monmouth St, Jersey City, NJ 07302", "The Thirsty Quaker"),
+    "hudson county community college": (40.73083, -74.06237, "Jersey City", "70 Sip Ave, Jersey City, NJ 07306", "Hudson County Community College"),
     "brooklyn poets": (40.69435, -73.99352, "Brooklyn Heights", "144 Montague St, Brooklyn, NY 11201", "Brooklyn Poets"),
     "atelier jolie": (40.72665, -73.99212, "NoHo", "57 Great Jones St, New York, NY 10012", "Atelier Jolie"),
     "laughing buddha comedy": (40.75018, -73.99493, "Midtown", "410 8th Ave, New York, NY 10001", "Laughing Buddha Comedy (The Buddha Room)"),
@@ -1982,8 +1992,10 @@ def resolve_event_geo(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     curated = curated or checked
     if curated:
         zb = _zip_borough(f"{v_lower} {event.get('address') or ''}")
-        if zb and nyc_geo.borough_at(curated[0], curated[1]) not in (None, zb):
-            curated = None
+        if zb:
+            pin_b = nyc_geo.borough_at(curated[0], curated[1])
+            if (pin_b is not None and pin_b != zb) or (pin_b is None and not nyc_geo.near_borough(curated[0], curated[1], zb)):
+                curated = None
     if curated and "(" in v_lower:  # "Flop House Comedy (East Village)" is not the Williamsburg room
         said = _named_borough(v_lower[v_lower.index("("):])
         if said and not nyc_geo.near_borough(curated[0], curated[1], said):
