@@ -1,6 +1,7 @@
 """Direct sources that replace DoNYC's capped venue pages."""
 import os
 import sys
+import json
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
@@ -388,6 +389,27 @@ class NitehawkTests(unittest.TestCase):
         self.assertEqual(events[0]["venue"], "Nitehawk Cinema Williamsburg")
         self.assertEqual(events[0]["url"], "https://nitehawkcinema.com/purchase/111/")
         self.assertEqual(events[0]["category"], "film")
+
+    def test_reads_every_scheduled_day_within_three_weeks(self):
+        base = "https://nitehawkcinema.com/williamsburg/"
+        today = scrapers.datetime.now(scrapers.EASTERN).date()
+        days = [(today + scrapers.timedelta(days=n)).isoformat() for n in (0, 12, 40)]
+        index = f'<script>window["nhScheduledDates"] = {json.dumps(days)}</script><a href="{base}{days[0]}/0/">Today</a>'
+        special = f"""<li class="show-container"><a href="{base}movies/black-christmas/?date={days[1]}">Black Christmas</a>
+            <div class="pill-container"><a class="pill">Nostalgia</a></div>
+            <ul class="showtime-button-row"><li><a href="/purchase/333/">7:30 pm</a></li></ul></li>
+            <li class="show-container"><a href="{base}movies/remain/?date={days[1]}">Remain</a></li>"""
+        pages = {base: index, f"{base}{days[1]}/12/": special}
+        fetched = []
+
+        def get(u, **kw):
+            fetched.append(u)
+            return mock.Mock(status_code=200, text=pages.get(u, "<html></html>"))
+
+        with mock.patch.object(scrapers._SESSION, "get", side_effect=get), mock.patch.object(scrapers.time, "sleep"):
+            events = scrapers.scrape_nitehawk_cinema(base, "ua")
+        self.assertEqual([e["name"] for e in events], ["Black Christmas (Nostalgia)"])
+        self.assertEqual(fetched, [base, f"{base}{days[0]}/0/", f"{base}{days[1]}/12/", f"{base}movies/remain/"])
 
 
 class ApolloTheaterTests(unittest.TestCase):
