@@ -21674,14 +21674,11 @@ _ALL_VENUES = [
                 "description": "The Met's annual tree and 18th-century Neapolitan Nativity scene in the Medieval Sculpture Hall (Gallery 305), in front of the Valladolid Cathedral choir screen. Included with Museum admission."}},
     {"name": "The Frick Collection (own calendar)", "url": "https://www.trumba.com/calendars/frick2.json", "ua": UA_CHROME, "scraper": scrape_frick, "default_category": "art"},
     # Holiday attractions, dates from their own pages (checked Dec 31, 2026); each needs new dates next season
+    # Left out on purpose: Pinkmas at the Museum of Ice Cream, a year-round business's regular attraction with holiday decorations (an ad, not an event)
     {"name": "The Elf Experience", "url": "https://elftheexperience.com/", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
      "kwargs": {"name": "The Elf Experience at Rockefeller Center", "venue": "HERO NYC", "address": "19 W 49th St, New York, NY 10020",
                 "start": "2026-11-14", "end": "2027-01-18", "category": "family",
                 "description": "Walk through the film Elf, from Papa Elf's storybook to Santa's Workshop. About 40 minutes, timed tickets."}},
-    {"name": "Museum of Ice Cream: Pinkmas", "url": "https://www.museumoficecream.com/new-york-city", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
-     "kwargs": {"name": "Pinkmas at the Museum of Ice Cream", "venue": "Museum of Ice Cream", "address": "558 Broadway, New York, NY 10012",
-                "start": "2026-11-14", "end": "2027-01-18", "category": "family",
-                "description": "The museum's holiday takeover, with a life-sized snow globe and a pink hot cocoa bar. Timed tickets."}},
     {"name": "PaleyLand", "url": "https://www.paleycenter.org/events/paleyland", "ua": UA_CHROME, "scraper": scrape_holiday_display, "default_category": "family",
      "kwargs": {"name": "PaleyLand at the Paley Museum", "venue": "The Paley Center for Media", "address": "25 W 52nd St, New York, NY 10019",
                 "start": "2026-11-28", "end": "2027-01-10", "category": "family", "price": "With museum admission",
