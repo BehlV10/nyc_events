@@ -83,8 +83,9 @@ from scrapers import (  # noqa: E402
     _venue_from_title_or_at,
     drop_overlapping_shifted_ends,
 )
-from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_mario_game, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
-from venues_geo import _named_borough, resolve_event_geo
+from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_mario_film, is_mario_game, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
+import place_guard
+from venues_geo import _named_borough, resolve_event_geo, ticket_town
 from markets_hub import (
     is_market,
     is_vendor_festival,
@@ -147,7 +148,7 @@ CITY_RULES = [
         "wave hill", "woodlawn", "bronx brewery",
         "lehman center for the performing arts", "lehman center", "lehman college",
         "clinton hall bronx", "the bronx", "south bronx", "riverdale", "concourse",
-        "fordham", "pelham", "mott haven", "city island", "bronx",
+        "fordham", "pelham", "mott haven", "city island", "co-op city", "bronx",
     )),
     ("staten_island", (
         "snug harbor", "st. george theatre", "richmond county bank", "richmond county",
@@ -155,6 +156,7 @@ CITY_RULES = [
         "staten island", "st. george", "tompkinsville", "new brighton",
     )),
     ("brooklyn", (
+        "bk",   # "Roof Terrace BK"
         "brooklyn bowl", "elsewhere", "good room", "public records",
         "the bell house", "bell house", "littlefield", "music hall of williamsburg",
         "brooklyn steel", "warsaw", "brooklyn museum", "bric", "brooklyn flea",
@@ -311,7 +313,7 @@ _EXTRA_CITY_NEEDLES = {
                  "mccarren", "domino park", "bargemusic", "fort greene park", "sunset park", "kaiser park", "floyd bennett"),
     "queens": ("forest park", "alley pond", "cunningham park", "kissena", "fort totten", "juniper valley",
                "baisley", "rockaway beach", "jacob riis", "astoria park", "gantry plaza"),
-    "bronx": ("van cortlandt", "crotona", "orchard beach", "soundview", "pelham bay", "ferry point",
+    "bronx": ("mill pond park", "van cortlandt", "crotona", "orchard beach", "soundview", "pelham bay", "ferry point",
               "bronx park", "st. mary's park", "claremont park", "starlight park", "concrete plant park"),
     "staten_island": ("greenbelt", "high rock", "clove lakes", "great kills", "wolfe's pond", "wolfes pond",
                       "tottenville", "silver lake park", "conference house", "freshkills", "fresh kills",
@@ -655,7 +657,7 @@ def _says_new_york_place(venue, source, event):
     if (event or {}).get("address"):
         return True
     feed = (source or (event or {}).get("_source_venue") or "").strip().lower()
-    if not v or v == feed and (v in _AGGREGATOR_SOURCE_NAMES or v == "posh nyc" or _MISDATED_AGGREGATOR_RE.match(v)):
+    if not v or v == "nyc parks" or v == feed and (v in _AGGREGATOR_SOURCE_NAMES or v == "posh nyc" or _MISDATED_AGGREGATOR_RE.match(v)):
         return False
     if re.match(r"(?:tba|tbd)\b|(?:secre\w* )?location\b|(?:addy|address)\b", v):
         return False
@@ -2057,6 +2059,11 @@ def _names_another(e1, e2):
         venue = _venue_words(e1) | _venue_words(e2)
         a, b = (_distinctive_words(_MONTH_RE.sub(" ", r), venue) - _OCCASION_WORDS - _STEP4_STOPWORDS for r in (rest1, rest2))
         if a and b and not any(near_copies._close(x, y) for x in a for y in b):
+            return True
+    # One class in two places: "Day Camp (Manhattan)" / "Day Camp (DUMBO)". Pins too, as "Chelsea" is in "Manhattan"
+    if w1 & _hood_words() and w2 & _hood_words() and not w1 & w2 & _hood_words():
+        g1, g2 = _cached_geo(e1), _cached_geo(e2)
+        if g1 and g2 and max(abs(g1["lat"] - g2["lat"]), abs(g1["lng"] - g2["lng"])) > 0.01:
             return True
     if all(_BOAT_RE.search(n) for n in (n1, n2)):   # one pier, several boats: "Sundancer Yacht" / "Harmony Yacht"
         a, b = (_distinctive_words(near_copies.fold(re.sub(r"(?i)^.*?\bpresents?\b", "", n))) - _PARTY_PLACE_WORDS - _BOAT_WORDS for n in (n1, n2))
@@ -4290,6 +4297,8 @@ def group_by_date(results, include_film_only=False):
             if is_placeholder_or_closed_event(e.get("name")) or is_closed_show(e.get("venue")) or is_standing_exhibit(e):
                 continue
             put_at_named_club(e)   # here too, for listings saved before this was known
+            if not e.get("address") and not e.get("lat") and (town := ticket_town(e.get("url"))):
+                e["address"] = town   # "The Paramount" in Huntington is not the Brooklyn Paramount
             if is_early_nye_promo(e.get("name"), e.get("date")):
                 continue
             if "fever" in (r.get("venue") or "").lower() and (_FEVER_ATTRACTION_RE.search(e.get("name") or "") or ("T05:00:00" in (e.get("date") or "") and "candlelight" not in (e.get("name") or "").lower())):
@@ -4378,6 +4387,8 @@ def group_by_date(results, include_film_only=False):
                 entry["category"] = "dance class"
             if is_mario_game(entry.get("name")):   # last: a kids' or paint night with Mario Kart is still a game night
                 entry["category"] = "gaming"
+            elif is_mario_film(entry.get("name")):   # the 1993 movie, listed by a comedy club
+                entry["category"] = "film"
             raw = e.get("date")
             key = None
             if raw:
@@ -4437,7 +4448,11 @@ def group_by_date(results, include_film_only=False):
         showings = [e for e in events if e.get("film_only")]
         events = [e for e in events if not e.get("film_only")]
         # Merging can give a listing a real time, so the day's final order is set afterwards.
-        buckets[date_key] = sorted(_merge_duplicates(events, word_freq) + showings, key=_day_order)
+        before = place_guard.places_before(events, resolve_event_geo)
+        merged = _merge_duplicates(events, word_freq)
+        for name, venue in place_guard.keep_own_places(merged, before, resolve_event_geo, _MEMO_KEYS):
+            print(f"  place kept: {name} stays at {venue}")
+        buckets[date_key] = sorted(merged + showings, key=_day_order)
     _drop_allevents_off_nights(buckets)
     _collapse_promoter_repeats(buckets)
     _mark_regular_cinema_runs(buckets)

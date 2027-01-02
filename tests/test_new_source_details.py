@@ -23,9 +23,15 @@ def listed(**event):
 
 class NewSourceDetails(unittest.TestCase):
     def test_mario_is_a_game_whatever_the_source_says(self):
-        for name in ("Mario Kart World Teen Prix", "Mario Kart Paint & Munch", "Super Mario Bros (1993)", "Weekly Mario Kart Tournament"):
+        for name in ("Mario Kart World Teen Prix", "Mario Kart Paint & Munch", "Weekly Mario Kart Tournament"):
             self.assertEqual(S.guess_category(name, "family"), "gaming", name)
             self.assertEqual([e["category"] for e in listed(name=name, category="comedy")], ["gaming"], name)
+
+    def test_the_mario_movie_is_a_film(self):
+        for name in ("Super Mario Bros (1993)", "The Super Mario Bros. Movie"):
+            self.assertEqual(S.guess_category(name, "comedy"), "film", name)
+            self.assertEqual([e["category"] for e in listed(name=name, category="comedy")], ["film"], name)
+        self.assertEqual(S.guess_category("Super Mario Bros Tournament", "community"), "gaming")
 
     def test_people_called_mario_are_left_alone(self):
         for name in ("Mario Lanza Tribute Concert", "Marion Grodin, Mike Britt", "The Marionettes", "marionanni: Mia"):

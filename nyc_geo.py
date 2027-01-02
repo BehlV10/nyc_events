@@ -301,7 +301,7 @@ _FAR_STATES = {
 }
 _FAR_COUNTRIES = ("Canada|Mexico|Brazil|Peru|Chile|Argentina|Colombia|UK|United Kingdom|England|Scotland|Ireland|"
                   "France|Germany|Italy|Spain|Portugal|Netherlands|Japan|China|India|South Korea|Singapore|"
-                  "Thailand|Vietnam|Australia")
+                  "Thailand|Vietnam|Australia|Hong Kong|Tanzania|Kenya")
 _ADDR_END = r"(?=\s*(?:$|[)|]|,?\s*(?:USA?|United States)\b))"
 _STATE_ALT = "|".join(_FAR_STATES)
 _STATE_NAME_ALT = "|".join(_FAR_STATES.values())
@@ -319,6 +319,10 @@ _FAR_CITY_RE = re.compile(r",\s*(?P<st>Atlanta|Chicago|Los Angeles|San Francisco
 # "Portland, OR, 97210, New York, NY": the state with its own ZIP is the address, what follows is the feed's page
 _FAR_THEN_HOME_RE = re.compile(rf",\s*(?P<st>{_STATE_ALT}),?\s+(?P<zip>\d{{5}}),\s*New York,\s*NY\s*$")
 _HOME_STATE_RE = re.compile(r",\s*(?:NY|N\.Y\.|NJ|N\.J\.|CT)(?![\w])|\b(?:NY|NJ|CT)\s+\d{5}\b")
+# What a feed adds when it only knows its own page: "Miami, FL" at "New York, NY"; "Rae Loft, 97232, New York, NY"
+_FEED_CITY_RE = re.compile(r"\s*New York(?: City)?(?:,\s*(?:NY|New York))?(?:,\s*(?:USA?|United States))?\s*$", re.I)
+_CITY_STATE_RE = re.compile(rf"[A-Z][A-Za-z. ]+,\s*(?P<st>{_STATE_ALT})\s*$")
+_FAR_ZIP_RE = re.compile(r",\s*(?P<zip>\d{5}),\s*New York,\s*NY\s*$")
 _HOME_ZIP_RE = re.compile(r"0(?:05|6\d|[78]\d)\d\d|1[0-4]\d{3}")  # New York, New Jersey and Connecticut
 
 # A local group's own outing is listed where it goes: a hike in the Berkshires, a ski day in the Poconos,
@@ -341,6 +345,13 @@ def far_away_place(event):
             m = rx.search(field) if isinstance(field, str) else None
             if m and not _HOME_ZIP_RE.fullmatch(m.groupdict().get("zip") or "") and not re.search(r"\b1[01]\d{3}\b", field):
                 return m.group("st")
+        venue, address = event.get("venue"), event.get("address")
+        m = _CITY_STATE_RE.match(venue) if isinstance(venue, str) else None
+        if m and (not address or isinstance(address, str) and _FEED_CITY_RE.match(address)):
+            return m.group("st")
+        m = _FAR_ZIP_RE.search(address) if isinstance(address, str) else None
+        if m and not _HOME_ZIP_RE.fullmatch(m.group("zip")):
+            return m.group("zip")
     if any(_HOME_STATE_RE.search(f) for f in fields) or _TRIP_TO_RE.search(event.get("name") or ""):
         return None
     for field in fields:
