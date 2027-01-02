@@ -1056,18 +1056,27 @@ _FOOD_TRUCK_RE = re.compile(r"\b(?:pizza|taco|momo|food|kitchen) truck\b|\btaque
 _BAR_STAGE_NIGHT_RE = re.compile(r"\b(?:variety show|sideshow|storytelling)\b", re.I)
 
 
-# Nintendo's Mario, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
+# Mario Kart and the other games, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
 # go with the games. Not a person called Mario ("Mario Lanza Tribute").
-_MARIO_RE = re.compile(r"\b(?:super mario|mario (?:kart|party|bros|brothers|tennis|golf|strikers|maker|odyssey|galaxy|world|day)|mar10 day)\b", re.I)
+_MARIO_RE = re.compile(r"\b(?:mario (?:kart|party|tennis|golf|strikers|maker)|(?:super mario|mario bros|mario brothers)\b.*\b(?:tournament|game night|speedrun\w*))\b", re.I)
+_MARIO_FILM_RE = re.compile(r"\bsuper mario (?:bros|brothers|galaxy)\b", re.I)
 
 
 def is_mario_game(name):
     return bool(_MARIO_RE.search(name or ""))
 
 
+def is_mario_film(name):
+    """"Super Mario Bros (1993)", "The Super Mario Bros. Movie": a screening, not a game night."""
+    return bool(_MARIO_FILM_RE.search(name or "")) and not is_mario_game(name) \
+        and bool(re.search(r"\((?:19|20)\d\d\)|\bmovie\b|\bfilm\b|\bscreening\b", name or "", re.I))
+
+
 def guess_category(text, default="community", venue=None, source_url=None):
     if is_mario_game(text):
         return "gaming"
+    if is_mario_film(text):
+        return "film"
     if is_pro_game(text):
         return "sports"
     if is_utility_event(text):
@@ -9500,7 +9509,18 @@ TECH_EVENT_RE = re.compile(
 )
 
 
-def _luma_entry_to_event(entry, now, default_category="community"):
+def _luma_in_another_zone(ev, home):
+    """True for an event with no pin whose clock isn't the city's: a worldwide calendar's "Nairobi" meetup."""
+    if ev.get("coordinate") or not ev.get("timezone"):
+        return False
+    try:
+        at = datetime.fromisoformat(ev["start_at"].replace("Z", "+00:00"))
+        return at.astimezone(ZoneInfo(ev["timezone"])).utcoffset() != at.astimezone(ZoneInfo(home)).utcoffset()
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
+def _luma_entry_to_event(entry, now, default_category="community", home_tz="America/New_York"):
     """One Luma API entry ({event, calendar, hosts, ticket_info}) -> our event dict, or None."""
     ev = entry.get("event") or {}
     name = (ev.get("name") or "").strip()
@@ -9520,6 +9540,8 @@ def _luma_entry_to_event(entry, now, default_category="community"):
 
     slug = ev.get("url") or ""
     link = slug if slug.startswith("http") else f"https://lu.ma/{slug}"
+    if _luma_in_another_zone(ev, home_tz):
+        return None
 
     geo = ev.get("geo_address_info") or {}
     cal = entry.get("calendar") or {}
