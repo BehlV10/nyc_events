@@ -156,16 +156,17 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
 .r-fold { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:10px; } .r-fold[hidden] { display:none; } .r-fold .r-chips { flex-wrap:wrap; align-items:center; }
 .r-mine button { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 13px; border:1px solid var(--c-border); border-radius:999px; background:none; color:var(--c-fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
 .r-mine button[aria-pressed="true"] { border-color:var(--gold,#ffd866); color:var(--gold,#ffd866); } html[data-theme="light"] .r-mine button[aria-pressed="true"] { border-color:#92400e; color:#92400e; }
+.r-mine a { display:inline-flex; align-items:center; min-height:42px; color:var(--c-fg); font-size:13px; font-weight:600; }
 .r-mine { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0; } .r-mine p { margin:0 6px 0 0; font-size:13.5px; color:var(--c-muted); } .r-mine [hidden] { display:none; }
-.r-ev { margin-top:6px; font-size:13px; } .r-ev b { display:block; font-size:12.5px; color:var(--c-muted); }
-.r-ev a { display:block; padding:5px 0; color:var(--c-fg); text-decoration:none; line-height:1.35; overflow-wrap:anywhere; } .r-ev a:hover { text-decoration:underline; }
+.r-ev { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; align-items:center; margin-top:8px; font-size:13px; } .r-ev b { grid-column:1/-1; font-size:12.5px; color:var(--c-muted); }
+.r-ev p, .r-list .r-ev p { margin:0; color:var(--c-fg); font-size:13px; line-height:1.35; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.r-ev a { display:inline-flex; align-items:center; min-height:34px; padding:0 12px; border:1px solid var(--c-border); border-radius:999px; color:var(--c-fg); font-weight:600; text-decoration:none; white-space:nowrap; } .r-ev a:hover { border-color:var(--c-accent); }
 .r-ev small { display:block; font-size:12px; color:var(--c-muted); }
-.r-pop .r-ev b, .r-pop .r-ev small { color:#444; } .r-pop .r-ev b { font-size:12.5px; margin:0; } .r-pop .r-ev a { text-decoration:none; } .r-pop .r-ev a { color:#175eb3; }
+.r-pop .r-ev b, .r-pop .r-ev small { color:#444; } .r-pop .r-ev b { font-size:12.5px; margin:0; } .r-pop .r-ev p { margin:0; color:#1d2129; font-size:12.5px; } .r-pop .r-ev a { border-color:#b9bfcc; color:#175eb3; text-decoration:none; }
 .r-pop .r-mark button { color:#555; } .r-pop .r-mark button[aria-pressed="true"], html[data-theme="light"] .r-pop .r-mark button[aria-pressed="true"] { color:#92400e; }
 .r-pop .r-pop-links { align-items:center; }
 .r-pop .r-pop-k { display:flex; align-items:center; justify-content:space-between; margin:-8px 4px -4px 0; }
 .r-pop a.r-pop-res { padding:7px 12px; border-radius:8px; background:#0b7a45; color:#fff; text-decoration:none; }
-.r-pop .r-ev a { padding:2px 0; }
 .r-pin.r-want { box-shadow:0 0 0 3px #ffd866; } .r-pin.r-been { opacity:.6; }
 .r-list li:target { outline:2px solid var(--k); outline-offset:2px; }
 .r-pop { font-size:13px; line-height:1.4; color:#111; }
@@ -202,7 +203,7 @@ html[data-theme="light"] .r-do a.r-res { background:rgba(11,122,69,.09); color:#
   .r-list { grid-template-columns:minmax(0,1fr); }
   .r-do a, .r-do button, .r-more summary, .r-mine button { min-height:42px; }
   .r-mark button { width:42px; height:42px; }
-  .r-ev a { padding:8px 0; }
+  .r-ev a { min-height:42px; }
   .r-do a.r-res { min-height:42px; }
 }
 """
@@ -468,8 +469,9 @@ function showEvents(){
       var box=document.createElement('div'); box.className='r-ev';
       var h=document.createElement('b'); h.textContent=(day===today?'Tonight':new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}))+' nearby'; box.appendChild(h);
       rows.forEach(function(x){
-        var a=document.createElement('a'), sm=document.createElement('small'); a.href='../e/'+x.e[0]+'/'; a.textContent=x.e[4]+' · '+x.e[1];
-        sm.textContent=x.e[2]+' · '+x.walk+' min walk'; a.appendChild(sm); box.appendChild(a);
+        var a=document.createElement('a'), p=document.createElement('p'), sm=document.createElement('small'); p.textContent=x.e[4]+' · '+x.e[1];
+        sm.textContent=x.e[2]+' · '+x.walk+' min walk'; p.appendChild(sm); box.appendChild(p);
+        a.href='../plan/#at='+li._code; a.textContent='Nearby events'; a.setAttribute('aria-label','Nearby events: make a plan around '+li.querySelector('h3').textContent); box.appendChild(a);   // plan_page.py
       });
       at.insertBefore(box,at===li?li.querySelector('.r-do'):null);   // last on a pin, so its buttons show without scrolling
     });
@@ -504,6 +506,8 @@ here.addEventListener('click',function(){
     near=[la,lo]; here.setAttribute('aria-pressed','true'); apply(true);
   },function(){note.textContent='No location. Type a neighborhood in the box instead.';},{maximumAge:600000,timeout:10000});
 });
+function planned(){var n=0; try{n=JSON.parse(localStorage.getItem('nyc_plan')).filter(function(s){return s.t>Date.now()/1000-86400;}).length;}catch(e){} var a=document.getElementById('r-plan'); a.hidden=!n; a.textContent='Your plan ('+n+')';}
+planned(); window.addEventListener('pageshow',planned);
 start(); apply(false); fromHash(); window.addEventListener('hashchange',fromHash);
 if(window.fetch) fetch('near.json').then(function(r){return r.ok?r.json():null;}).then(function(d){if(d){evs=d; showEvents();}}).catch(function(){});
 })();
@@ -602,33 +606,30 @@ def eat_near_html(pin, miles, prefix="../../"):
     return f'<h2>Eat nearby</h2><ul class="rows eat">{"".join(rows)}</ul>' if rows else ""
 
 
-def near_events(pages, now=None, data=None, per_day=4):
-    """{"e": [[page slug, name, venue, start, "8 PM", date]], "r": {code: [[index in e, minutes on foot]]}}: the evening's events a
-    short walk from each place, strongest first, for today, tomorrow and Friday to Sunday. One per venue and day."""
-    from event_pages import _clock, _miles, _pin, _timed, _walk_min
+def close_events(pages, now=None, data=None, wanted=None, hours=(17, 22), per_day=4):
+    """(place, [(miles, venue, name, page slug, event)]) for every restaurant: what starts a short walk away in the next seven
+    days, day by day, strongest first, one per venue and day. wanted(i, date): which days; today is 0."""
+    from event_pages import _miles, _pin, _timed
     from scrapers import EASTERN
     from venue_pages import display_venue
 
     now = now or datetime.now(EASTERN)
-    week = [now.date() + timedelta(days=i) for i in range(7)]
-    days = [d for i, d in enumerate(week) if i < 2 or d.weekday() >= 4]
-    by_day = {d: [] for d in days}
+    by_day = {d: [] for i, d in enumerate(now.date() + timedelta(days=n) for n in range(7)) if not wanted or wanted(i, d)}
     for slug, p in pages.items():
         for e in p["events"]:
             t = e["_time"]
             venue = display_venue(e.get("venue") or e.get("_source_venue") or "")
-            if t.date() not in by_day or t <= now or not _timed(e) or not 17 <= t.hour <= 22 or not venue:
+            if t.date() not in by_day or t <= now or not _timed(e) or not hours[0] <= t.hour <= hours[1] or not venue:
                 continue
             if e.get("category") in ("family", "kids", "tech") or e.get("venue_unknown") or e.get("_venue_unknown"):
                 continue
             pin = _pin(e)
             if pin:
                 by_day[t.date()].append((pin, e.get("_rank", 50), venue, slug, e))
-    events, index, out = [], {}, {}
     for r in every_place(data or load()):
         rows = []
-        for d in days:
-            close = [(_miles(r["ll"], x[0]), x) for x in by_day[d]]
+        for day in by_day.values():
+            close = [(_miles(r["ll"], x[0]), x) for x in day]
             close = sorted(((mi, x) for mi, x in close if mi <= NEAR_MILES), key=lambda c: (-c[1][1] + 20 * c[0], c[1][3]))
             seen = set()
             for mi, (_pin_, _rank, venue, slug, e) in close:
@@ -636,13 +637,26 @@ def near_events(pages, now=None, data=None, per_day=4):
                 if venue.lower() in seen or name.lower() in seen:
                     continue
                 seen |= {venue.lower(), name.lower()}
-                key = (slug, e["_time"])
-                if key not in index:
-                    index[key] = len(events)
-                    events.append([slug, name, venue, int(e["_time"].timestamp()), _clock(e["_time"]), d.isoformat()])
-                rows.append([index[key], _walk_min(mi)])
+                rows.append((mi, venue, name, slug, e))
                 if len(seen) >= 2 * per_day:
                     break
+        yield r, rows
+
+
+def near_events(pages, now=None, data=None, per_day=4):
+    """{"e": [[page slug, name, venue, start, "8 PM", date]], "r": {code: [[index in e, minutes on foot]]}}: the evening's events a
+    short walk from each place, for today, tomorrow and Friday to Sunday. What a card shows; /plan/ has the rest (plan_page.py)."""
+    from event_pages import _clock, _walk_min
+
+    events, index, out = [], {}, {}
+    for r, close in close_events(pages, now, data, lambda i, d: i < 2 or d.weekday() >= 4, per_day=per_day):
+        rows = []
+        for mi, venue, name, slug, e in close:
+            key = (slug, e["_time"])
+            if key not in index:
+                index[key] = len(events)
+                events.append([slug, name, venue, int(e["_time"].timestamp()), _clock(e["_time"]), e["_time"].date().isoformat()])
+            rows.append([index[key], _walk_min(mi)])
         if rows:
             out[code(r)] = rows
     return {"e": events, "r": out}
@@ -890,7 +904,7 @@ def body_html(data):
   </div>
   <div class="r-mine" id="r-mine"><p role="status"></p>
     <button type="button" data-list="want" hidden>Want to go <span></span></button><button type="button" data-list="been" hidden>Been <span></span></button>
-    <button type="button" id="r-share" hidden>Share your list</button><button type="button" id="r-add" hidden>Add these to my list</button><button type="button" id="r-all" hidden>Show every place</button></div>
+    <button type="button" id="r-share" hidden>Share your list</button><button type="button" id="r-add" hidden>Add these to my list</button><button type="button" id="r-all" hidden>Show every place</button><a href="../plan/" id="r-plan" hidden>Your plan</a></div>
   <p class="dp-note" id="dp-note" role="status"></p>
   <div class="r-split">
     <div class="r-map-pane">
