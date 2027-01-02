@@ -31,7 +31,7 @@ HEAD = (f'<link rel="preconnect" href="{TILES}" crossorigin media="(min-width:90
         f'<link rel="preload" as="script" href="{MAPLIBRE}.js" crossorigin media="(min-width:901px)">')
 
 CSS = """
-.base-map { position:relative; overflow:hidden; background:#0e0e0e; }
+.base-map { position:relative; overflow:hidden; background:#1b1e26; }
 [data-theme="light"] .base-map { background:#f2f3f0; }
 html:not([data-theme="light"]) .base-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg) brightness(.95); }
 .bm-pin { border:0; padding:0; margin:0; background:none; font:inherit; cursor:pointer; }
@@ -50,7 +50,7 @@ html:not([data-theme="light"]) .base-map .leaflet-tile-pane { filter:invert(.92)
 html:not([data-theme="light"]) .base-map .maplibregl-ctrl-group { background:var(--card); }
 html:not([data-theme="light"]) .base-map .maplibregl-ctrl-group button + button { border-top-color:rgba(255,255,255,.16); }
 html:not([data-theme="light"]) .base-map .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter:invert(1); }
-html:not([data-theme="light"]) .base-map .maplibregl-ctrl-attrib { background:rgba(14,14,14,.8); color:#b9bdc7; }
+html:not([data-theme="light"]) .base-map .maplibregl-ctrl-attrib { background:rgba(20,22,28,.85); color:#b9bdc7; }
 html:not([data-theme="light"]) .base-map .maplibregl-ctrl-attrib a { color:#d5d8df; }
 html:not([data-theme="light"]) .base-map .maplibregl-ctrl-attrib-button { filter:invert(.85); }
 """
@@ -70,7 +70,27 @@ JS = r"""(function () {
     try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
   }
   function light() { return document.documentElement.getAttribute('data-theme') === 'light'; }
-  function style() { return TILES + '/styles/' + (light() ? 'positron' : 'dark'); }
+  // Both styles lose what only drivers and pilots need. Dark also gets the site's own night colors: as it comes, land and
+  // water are the same near-black and the names are hard to read. Matched by layer name, so a renamed layer keeps its own look.
+  var NIGHT = { land: '#1b1e26', green: '#1d2b27', water: '#0c2133', road: '#2b303b', major: '#363d4a', motorway: '#475062', line: '#3b4250', building: '#222630', name: '#aeb5c3', street: '#7d8595', sea: '#6b8cab', halo: '#14161c' };
+  function tidy(style) {
+    var day = light(), is = function (l, re) { return re.test(l.id); };
+    style.layers = style.layers.filter(function (l) { return !is(l, /shield|^airport$|^highway_name_motorway$/); });
+    style.layers.forEach(function (l) {
+      var p = l.paint = l.paint || {};
+      if (day) { if (is(l, /^label_(village|town|city|other)/)) p['text-color'] = '#565d6b'; return; }
+      if (l.type === 'background') p['background-color'] = NIGHT.land;
+      else if (l.type === 'fill') p['fill-color'] = is(l, /^water/) ? NIGHT.water : is(l, /park|wood/) ? NIGHT.green : is(l, /^building/) ? NIGHT.building : NIGHT.land;
+      else if (l.type === 'line') p['line-color'] = is(l, /^waterway/) ? NIGHT.water : is(l, /casing/) ? NIGHT.land : is(l, /motorway/) ? NIGHT.motorway : is(l, /major/) ? NIGHT.major : is(l, /boundary|rail|aeroway/) ? NIGHT.line : NIGHT.road;
+      else if (l.type === 'symbol' && p['text-color']) {
+        p['text-color'] = is(l, /^water/) ? NIGHT.sea : is(l, /^highway/) ? NIGHT.street : NIGHT.name;
+        p['text-halo-color'] = is(l, /^water/) ? NIGHT.water : NIGHT.halo; p['text-halo-width'] = 1.2;
+      }
+      if (is(l, /^building/) && p['fill-outline-color']) p['fill-outline-color'] = NIGHT.road;
+    });
+    return style;
+  }
+  function dress(map) { map.setStyle(TILES + '/styles/' + (light() ? 'positron' : 'dark'), { diff: false, transformStyle: function (was, now) { return tidy(now); } }); }
   function project(lat, lng, z) {   // Web Mercator pixels, as Leaflet counts them
     var size = 256 * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180);
     return { x: (lng / 360 + 0.5) * size, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * size };
@@ -127,7 +147,7 @@ JS = r"""(function () {
   }
 
   function glMap(el, o, broke) {
-    var map = new maplibregl.Map({ container: el, style: style(), center: [o.lng, o.lat], zoom: o.zoom - 1, minZoom: 8, maxZoom: 18, scrollZoom: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: { customAttribution: [] } });
+    var map = new maplibregl.Map({ container: el, center: [o.lng, o.lat], zoom: o.zoom - 1, minZoom: 8, maxZoom: 18, scrollZoom: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: { customAttribution: [] } });
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
@@ -137,8 +157,9 @@ JS = r"""(function () {
     map.on('style.load', function () { styled = true; });
     map.on('sourcedata', function (e) { if (e.tile && e.tile.state === 'loaded' && e.source && e.source.type === 'vector') good = true; });
     map.on('error', function () { if (!good && (!styled || ++bad > 2)) broke(); });
-    var was = light(), look = new MutationObserver(function () { if (light() !== was) { was = light(); map.setStyle(style(), { diff: false }); } });
+    var was = light(), look = new MutationObserver(function () { if (light() !== was) { was = light(); dress(map); } });
     look.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    dress(map);
     return {
       kind: 'gl',
       good: function () { return good; },
