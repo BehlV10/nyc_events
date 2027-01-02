@@ -198,7 +198,7 @@ def _image(box, base):
 
 def _clean_title(t):
     t = re.sub(r"\s+", " ", (t or "").replace("\xa0", " ").replace("\ufeff", "").replace("\u200b", "")).strip()
-    t = re.sub(r"(?i)^(?:new york|nyc)\s*[-–:,]\s*[\w ]{0,20}?(?::\s*|\s+-\s+|\s(?=[A-Z]))", "", t)
+    t = re.sub(r"(?i)^(?:new york|nyc)\s*[-–:,](?!\s*new york\b)\s*[\w ]{0,20}?(?::\s*|\s+-\s+|\s(?=[A-Z]))", "", t)
     t = _NOISE_RE.sub("", re.sub(r"(?i)^save the date\s*[:!–—-]\s*", "", t))
     # A card with no heading runs its title into the dates
     t = re.split(rf"\s+(?:(?:through|thru|until)(?=\s*(?:$|\d|{_MON}(?!\w)|spring|summer|fall|autumn|winter|early|late|mid|the end|{_WEEKDAY}{_MON}))|"

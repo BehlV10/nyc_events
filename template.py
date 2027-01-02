@@ -33,6 +33,7 @@ from scrapers import (
     is_closed_show,
     is_placeholder_or_closed_event,
     is_standing_exhibit,
+    has_admission_age,
     is_early_nye_promo,
     is_dropin_dance_class,
     _FEVER_ATTRACTION_RE,
@@ -100,6 +101,7 @@ from markets_hub import (
 def render_hub_page(slug, dated, site_url=None, max_events=120):
     import seo
     return seo.render_hub_page(slug, dated, site_url=site_url, max_events=max_events)
+import listing_quality
 import nyc_geo
 from nyc_geo import TRISTATE_NEEDLES, borough_at, city_level_only, city_names_out, near_borough, neighborhood_boroughs, outside_area
 
@@ -1522,6 +1524,9 @@ def _more_dates_html(e):
 
 
 def _other_times_html(e):
+    if e.get("_set_times"):   # a club's later shows (listing_quality.merge_club_shows)
+        shown = ", ".join(t.astimezone(_tz()).strftime("%-I:%M %p") for t in e["_set_times"])
+        return f'<span class="when-alt" title="Separate shows, each with its own ticket">also {escape(shown)}</span>'
     others = e.get("_other_times") or []
     if not others or e.get("_time_unknown"):
         return ""
@@ -4324,7 +4329,7 @@ def group_by_date(results, include_film_only=False):
             if _AIRPORT_VENUE_RE.search(str(e.get("venue") or "")):
                 continue  # travel packages that "depart" from JFK, whatever the feed
             n_low = (e.get("name") or "").lower()
-            if is_wrong_listing(e) or online_only(e):
+            if is_wrong_listing(e) or online_only(e) or listing_quality.is_unwanted(e, r.get("venue")):
                 continue
             if re.search(r"\bmerch(?:andise)?\s+(?:bundle|pre-?order)\b", n_low):
                 continue
@@ -4362,6 +4367,9 @@ def group_by_date(results, include_film_only=False):
                 existing_cat = None
             if existing_cat == "theater" and theater_only_by_lookalike(e.get("name")):
                 existing_cat = None  # stored when "Broadway Dance Center" or "Fort Hamilton" read as a show
+            if existing_cat == "family" and not is_kid_family_event(e.get("name"), entry["venue"]) and has_admission_age(e.get("name")):
+                # "The Book of Mormon (children under 5 will not be admitted)"
+                existing_cat = "theater" if re.search(r"(?i)\btheat(?:er|re)\b", entry["venue"]) else None
             if existing_cat == "film" and film_only_by_health_screening(e.get("name"), e.get("description")):
                 existing_cat = None  # health/injury screenings (balance, fall-risk, cancer) aren't movies
             if existing_cat == "theater" and _is_keyword_feed(r) and _title_says_otherwise(e.get("name"), entry["venue"]):
@@ -4389,6 +4397,8 @@ def group_by_date(results, include_film_only=False):
                 entry["category"] = "experiences"
             elif is_santa_visit(e.get("name")):
                 entry["category"] = "family"
+            elif entry["category"] != "family" and listing_quality.is_class_seller(e, r.get("venue")):
+                entry["category"] = "services"
             elif is_paid_class(e.get("name")) or is_music_course(e.get("name"), entry["category"]):
                 entry["category"] = "services"
             elif (entry["category"] in _MARKET_OVERRIDABLE and is_market_or_festival(e.get("name"), r.get("venue"))) \
@@ -4430,7 +4440,10 @@ def group_by_date(results, include_film_only=False):
                 if e.get("_time_guess") or _TRIP_RE.search(e.get("name") or ""):
                     span_end = None
                 if key < today and not (span_end and span_end >= today):
-                    ongoing.append(entry)
+                    # Over, unless its source gives a last day still to come. (`end` won't do: AllEvents puts a
+                    # weekly party's final date there.)
+                    if str(e.get("ends") or "")[:10] >= today.isoformat():
+                        ongoing.append({**entry, "date": None, "_time": None})   # shown as "thru 2/14"
                 elif span_end:   # one that started before today stays listed on the days it has left
                     run_end = _run_end(entry)
                     span_days = (span_end - key).days + 1
@@ -4468,6 +4481,8 @@ def group_by_date(results, include_film_only=False):
         buckets[date_key] = sorted(merged + showings, key=_day_order)
     _drop_allevents_off_nights(buckets)
     _collapse_promoter_repeats(buckets)
+    for day in buckets:
+        buckets[day] = listing_quality.tidy_day(buckets[day])
     _mark_regular_cinema_runs(buckets)
     for e in [e for evs in buckets.values() for e in evs] + tba:
         _apply_club_minimum(e)

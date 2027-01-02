@@ -1604,7 +1604,7 @@ _SERVICE_AD_VENUE_RE = re.compile(
 )
 _SERVICE_AD_TITLE_RE = re.compile(
     r"\bspa (?:night|after dark|day|package|weekend)\b|\breflexology experience\b|\bstress[- ]free week\b|"
-    r"\b(?:botox|filler|iv (?:drip|therapy))\b|"
+    r"\b(?:botox|filler|iv (?:drip|therapy))\b|\bmale strip clubs?\b|\bmale strippers\b|"
     r"^discover\s+(?:dance|fitness|professional[- ]level)\b|"
     r"\bshop\s*[+&]\s*support\b|\bcashmere\s+sale\b|"
     r"\b(?:(?:madison\s+square\s+garden|radio\s+city\s+music\s+hall)\s+tour\s+experience|"
@@ -1635,8 +1635,8 @@ def is_service_ad(name, venue=None, description=None):
 # "Primary Ballet I (Ages 4-6)", "Ballet I/II (Ages 8+)", "Art Lab (Ages 6-12)", "Grades K-2": a class
 # or program for children, whatever the source filed it under. A range counts when it starts at 12
 # or under; an open-ended "N+" only when N is 10 or under ("Ages 13+" / "14+" classes run into adult levels).
-_KID_AGE_RANGE_RE = re.compile(r"(?i)\bages?\s*(\d{1,2})\s*(?:[-–—]|to)\s*\d{1,2}\b")
-_KID_AGE_PLUS_RE = re.compile(r"(?i)\bages?\s*(\d{1,2})\s*(?:\+|and up\b|& up\b)")
+_KID_AGE_RANGE_RE = re.compile(r"(?i)\bages?\s*:?\s*(\d{1,2})\s*(?:[-–—]|to)\s*\d{1,2}\b")
+_KID_AGE_PLUS_RE = re.compile(r"(?i)\bages?\s*:?\s*(\d{1,2})\s*(?:\+|and up\b|& up\b)")
 _KID_GRADES_RE = re.compile(r"(?i)\bgrades?\s*(?:pre-?k|k|[1-5])\b")
 
 
@@ -1650,10 +1650,21 @@ def _for_kids_by_age(name):
     return bool(_KID_GRADES_RE.search(name))
 
 
+# Who may come in, on a show for adults: "(children under 5 will not be admitted)", "(Appropriate for ages 12 and up)"
+_ADMISSION_AGE_RE = re.compile(
+    r"(?i)\bchildren\s+under\s+(?:the\s+age\s+of\s+)?\d+\b.{0,20}\bnot\b.*|"
+    r"\b(?:recommended|appropriate|suitable)\s+for\s+ages?\s+1[1-9]\s*(?:\+|(?:and|&)\s+(?:up|over|older))")
+
+
+def has_admission_age(name):
+    return bool(_ADMISSION_AGE_RE.search(name or ""))
+
+
 def is_kid_family_event(name, venue=None):
     """Return True if an event is meant for infants, toddlers, kids, or family storytimes."""
     if not name:
         return False
+    name = _ADMISSION_AGE_RE.sub("", name)
     if re.search(r"(?i)\bstand[- ]?up\b|\bcomedy show\b|\bcomedians?\b", name) and not re.search(r"(?i)\bfamily[- ]friendly\b|\bfor kids\b", name):
         return False  # "Baby Shoes Comedy Show"
     if EXCLUDE_KID_FAMILY_RE.search(name) or re.search(r"\b(?:18|21)\s*\+|\badults? only\b|\bburlesque\b|\bdating\b|\bsingles\b|\bmixer\b|\bages? (?:1[89]|[2-9]\d)\b", name, re.I):
@@ -4389,7 +4400,7 @@ _TM_NON_EVENT_RE = re.compile(r"general admission|not a concert ticket|\breplica
 
 
 # The ones other sites copy or that sit in saved listings, so the page drops them too. Only words no real event has.
-_ADD_ON_RE = re.compile(r"(?i)\bnot a concert ticket\b|\breplica game ball\b|\bcourt pass\b|\bon-?court access\b")
+_ADD_ON_RE = re.compile(r"(?i)\bvalid all \d+ days\b|\bcannot split by day\b|\bnot a concert ticket\b|\breplica game ball\b|\bcourt pass\b|\bon-?court access\b")
 
 
 def is_ticket_add_on(name):
@@ -8950,6 +8961,7 @@ def scrape_nyc_for_free(url, ua):
             venue = place or "NYC Pop-up / Experience"
 
             target_dates = []
+            last_day = None
             if stamp_matches:
                 for d_str, t_str in stamp_matches:
                     try:
@@ -8971,6 +8983,7 @@ def scrape_nyc_for_free(url, ua):
                     start_d, end_d = parsed_d[0].date(), parsed_d[1].date()
                     if end_d >= today:
                         active_d = max(today, start_d)
+                        last_day = end_d if end_d > active_d else None
                         dt = datetime(active_d.year, active_d.month, active_d.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
                         target_dates.append(dt)
                 elif len(parsed_d) == 1:
@@ -8993,6 +9006,7 @@ def scrape_nyc_for_free(url, ua):
                     "venue": venue,
                     "price": "Free",
                     "category": guess_category(title, "community"),
+                    **({"ends": last_day.isoformat()} if last_day else {}),
                 })
     except Exception as exc:
         if not events:
@@ -17366,6 +17380,10 @@ def scrape_livewhale_json(url, ua, default_venue="NYU", default_address="60 Wash
         # "NYU Box Office - Discounted Tickets": seats at Radio City or MetLife, sold only to NYU ID holders
         if "discounted tickets" in (item.get("group_title") or "").lower():
             continue
+        # Mostly for students (club meetings, teaching-assistant shifts, deadlines); the feed marks what anyone may attend
+        if "event_types" in item and not ("Open to the Public" in " ".join(item.get("event_types") or [])
+                                          and not re.search(r"(?i)academic calendar|global services", item.get("group_title") or "")):
+            continue
         try:
             dt = datetime.fromisoformat(raw_dt.replace(" ", "T")).replace(tzinfo=timezone.utc)
         except ValueError:
@@ -23002,7 +23020,7 @@ _ALL_VENUES += [
     {"name": "Comic Strip Live", "url": "https://www.eventbrite.com/api/v3/organizers/8100188167/events/?order_by=start_asc", "ua": UA_CHROME, "scraper": scrape_eventbrite_organizer, "default_category": "comedy"},
     {"name": "Lewis Latimer House", "url": "https://www.lewislatimerhouse.org/events", "ua": UA_CHROME, "scraper": scrape_squarespace_listing, "default_category": "art"},
     {"name": "Melrose Ballroom", "url": "https://melroseballroomnyc.com/events/", "ua": UA_CHROME, "scraper": scrape_html_cards, "default_category": "music", "kwargs": {"link_re": "/event/|/events/", "venue": "Melrose Ballroom", "address": "36-08 33rd St, Astoria, NY 11106"}},
-    {"name": "NYU Events (Kimmel Center)", "url": "https://events.nyu.edu/live/json/events/response_fields/group_title/paginate/50", "ua": UA_CHROME, "scraper": scrape_livewhale_json, "default_category": "community"},
+    {"name": "NYU Events (Kimmel Center)", "url": "https://events.nyu.edu/live/json/events/response_fields/group_title,event_types/paginate/50", "ua": UA_CHROME, "scraper": scrape_livewhale_json, "default_category": "community"},
     {"name": "The Town Hall", "url": "https://www.thetownhall.org/events", "ua": UA_CHROME, "scraper": scrape_the_town_hall, "default_category": "music"},
     {"name": "The New York Tattoo Convention", "url": "https://thenewyorktattooconvention.com/", "ua": UA_CHROME, "scraper": scrape_ny_tattoo_convention, "default_category": "art"},
     {"name": "New York Comic Con", "url": "https://www.newyorkcomiccon.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
