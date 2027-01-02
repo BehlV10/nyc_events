@@ -39,6 +39,7 @@ class PlaceGuardTest(unittest.TestCase):
                                       "address": "140 Stewart Ave, BROOKLYN, NY 11237, UNITED STATES"}))
         for e in cards:
             self.assertIn("140 Stewart", place(e), e)
+            self.assertNotIn("46th", e.get("address") or "")
 
     def test_one_camp_in_two_boroughs_is_two_events(self):
         cards = shown(

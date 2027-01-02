@@ -86,7 +86,7 @@ from scrapers import (  # noqa: E402
 from scrapers import _TRIP_RE, _MARKET_OVERRIDABLE, admission_price, is_mario_film, is_mario_game, is_market_or_festival, keep_music_venue_category, meetup_paid_elsewhere, mentions_free
 import sys
 import place_guard
-from venues_geo import _named_borough, resolve_event_geo, ticket_town
+from venues_geo import _named_borough, resolve_event_geo, stale_address, ticket_town
 from markets_hub import (
     is_market,
     is_vendor_festival,
@@ -4298,6 +4298,9 @@ def group_by_date(results, include_film_only=False):
             if is_placeholder_or_closed_event(e.get("name")) or is_closed_show(e.get("venue")) or is_standing_exhibit(e):
                 continue
             put_at_named_club(e)   # here too, for listings saved before this was known
+            if stale_address((e.get("venue") or "").strip().lower(), e.get("address")):
+                for k in ("address", "lat", "lng"):   # the venue has moved: its own pin says where
+                    e.pop(k, None)
             if not e.get("address") and not e.get("lat") and (town := ticket_town(e.get("url"))):
                 e["address"] = town   # "The Paramount" in Huntington is not the Brooklyn Paramount
             if is_early_nye_promo(e.get("name"), e.get("date")):
