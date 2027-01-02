@@ -9,6 +9,8 @@ import json
 import math
 import os
 import re
+import zlib
+from datetime import date
 import time
 from functools import lru_cache
 
@@ -216,6 +218,7 @@ OUTSIDE_AREAS = {
         "west orange", "paterson", "clifton", "passaic", "teaneck", "ridgefield", "leonia", "tenafly",
         "bogota, nj", "saddle brook", "metlife stadium", "wellmont theater", "count basie",
         "prudential center", "stone pony", "pnc bank arts center", "njpac", "new jersey performing arts", "atlantic city", "red bank",
+        "hard rock hotel & casino", "paper mill playhouse", "central jersey",
     ),
     "ct": (
         "connecticut", ", ct", " ct ", " ct,", "stamford", "greenwich, ct", "greenwich ct",
@@ -225,13 +228,13 @@ OUTSIDE_AREAS = {
         "new rochelle", "white plains", "yonkers", "port chester", "tarrytown", "nyack",
         "scarsdale", "mount vernon, ny", "mount vernon ny", "peekskill", "ossining", "mamaroneck", "rye, ny", "rye ny",
         "bethel woods", "hudson valley", "woodbury", "poughkeepsie", "beacon, ny", "sleepy hollow",
-        "westchester", "valhalla", "catskills", "bearsville", "woodstock, ny",
+        "westchester", "valhalla", "catskills", "kaatsbaan", "bearsville", "woodstock, ny",
     ),
     "long_island": (
         "long island", "nassau county", "suffolk county", "huntington", "garden city", "hempstead",
         "patchogue", "babylon", "montauk", "hamptons", "riverhead", "westbury, ny",
         "mineola", "rockville centre", "nassau coliseum", "tilles center", "stephen talkhouse", "amagansett",
-        "woodmere", "wantagh", "jericho turnpike", "new hyde park", "great neck", "manhasset",
+        "woodmere", "wantagh", "jones beach", "westbury music fair", "jericho turnpike", "new hyde park", "great neck", "manhasset",
     ),
 }
 TRISTATE_NEEDLES = tuple(n for needles in OUTSIDE_AREAS.values() for n in needles)
@@ -438,7 +441,8 @@ _PARK_SIDE = r"(?:central|gramercy|prospect|morningside|marcus garvey|van cortla
 _ADDR_RE = re.compile(
     r"\b(\d{1,5}(?:-\d{1,4})?)[a-d]?\s+((?:[nsew]\.?\s+|north\s+|south\s+|east\s+|west\s+)?"
     r"(?:broadway|bowery|avenue of the americas|chelsea piers|" + _PARK_SIDE + r"|ave(?:nue)?\.? [a-z](?![a-z])|(?:[a-z0-9.'&]+\s+){1,4}?(?:" + _SUFFIX + r")"
-    r"(?:\.?\s+(?:s|south|ext|extension)(?=\.?\s*(?:[,(#]|\d|$|new york|brooklyn|manhattan)))?))\b\.?"
+    r"(?:\.?\s+(?:s|south|ext|extension)(?=\.?\s*(?:[,(#]|\d|$|new york|brooklyn|manhattan))"
+    r"|(?:(?<=blvd)|(?<=boulevard))\.?\s+(?:west|east|w|e)(?=\.?\s*(?:[,(#]|\d|$|new york|bronx)))?))\b\.?"   # Bedford Park Blvd W
     r"(?:\s*(?:#|suite|ste\.?|fl\.?|floor|unit|apt\.?)\s*[\w-]+)?"
     r"(?:\s*,\s*([a-z .'-]{3,30}))?", re.I)
 _LOCALITY_OK = re.compile(r"new york|nyc|\bny\s*,\s*ny\b|(?:kings|queens|bronx|richmond|new york) county|manhattan|brooklyn|queens|bronx|staten island|astoria|flushing|long island city|"
@@ -625,10 +629,22 @@ def save_geocode_cache(cache, path=GEOCODE_CACHE_FILE):
     os.replace(tmp, path)
 
 
+MISS_RETRY_DAYS = 14
+
+
+def _misses_due(addresses, cache, today=None):
+    """Addresses GeoSearch once had no answer for, a fourteenth of them a day: "1 Centre St" and "121 St Marks Pl" were
+    remembered as not found long after it could find them."""
+    day = (today or date.today()).toordinal() % MISS_RETRY_DAYS
+    return [a for a in addresses if a in cache and cache[a] is None and zlib.crc32(a.encode()) % MISS_RETRY_DAYS == day]
+
+
 def geocode_missing(addresses, cache, limit=400, gap=0.25, session=None):
     """Look up addresses not yet in `cache` (misses are cached as None too), one request at a
     time, `gap` seconds apart, at most `limit` per call. Returns how many were looked up."""
-    todo = [a for a in dict.fromkeys(addresses) if a not in cache or _worth_asking_again(a, cache[a])][:limit]
+    asked = list(dict.fromkeys(addresses))
+    todo = [a for a in asked if a not in cache or _worth_asking_again(a, cache[a])]
+    todo = (todo + _misses_due(asked, cache))[:limit]
     for n, addr in enumerate(todo):
         if n:
             time.sleep(gap)

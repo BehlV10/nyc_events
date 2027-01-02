@@ -185,15 +185,12 @@ class Page(unittest.TestCase):
         self.assertIn("/michelin/", guide_hubs.more_menu_html("../"))
         self.assertIn('id="r-areas-data"', html)
         self.assertIn("r-mta", html)
-        self.assertIn("Google Maps &amp; Reviews", html)
+        self.assertIn("Reviews ↗", html)
         self.assertIn('id="r-line"', html)
-        self.assertIn('class="r-top-areas"', html)
         self.assertIn('class="r-split"', html)
         self.assertIn("Reserve on Resy ↗", html)
-        self.assertIn("Booking info ↗", html)
         self.assertEqual(R._reserve_label({"book": "https://www.askanyc.com/reserve"}), "Reserve ↗")
-        self.assertIsNone(R.reserve_url({"name": "Gray's Papaya", "food": "Hot dogs", "area": "Upper West Side"}))
-        self.assertIsNotNone(R.reserve_url({"name": "Bungalow", "food": "Indian", "area": "East Village"}))
+        self.assertEqual(html.count('class="r-res"'), sum("book" in r for r in R.every_place(R.load())))   # no booking page, no button
 
 
 class InBrowser(unittest.TestCase):
@@ -241,9 +238,11 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["near"]["miles"], sorted(r["near"]["miles"]), r)
         self.assertIn(r["near"]["first"], ("CheLi", "Jiang Nan", "Alley 41"), r)
         self.assertEqual(r["off"], [bibs, ""], r)
+        self.assertEqual(r["controls"], [5, 1], r)   # Reserve, reviews, More and the two marks, plus Nearby events: keep it to that
+        self.assertEqual(r["fold"], [True, False, "Filters (1)"], r)
         self.assertEqual(r["cheap"], sum(x.get("price") in (1, 2) for x in R.with_branches(data["bib"]) + data["past"]), r)
         self.assertEqual(r["events"][0], ["Bungalow"], r)
-        self.assertRegex(r["events"][1], r"a short walk away9 PM · Late <b>SetTerra Blues · 6 min walk$", r)   # not the one that's over
+        self.assertRegex(r["events"][1], r"nearby9 PM · Late <b>SetTerra Blues · 6 min walkNearby events$", r)   # not the one that's over
         self.assertEqual(r["saved"], [["Semma"], f"You’ve been to 1 of {len(data['bib'])} Bib Gourmands and 0 of {len(data['starred'])} starred restaurants."], r)
         self.assertEqual(r["reloaded"], ["true", "true"], r)
         self.assertEqual(r["shared"][0], ["Bungalow", "Semma"], r)
