@@ -2975,6 +2975,222 @@
       "url": "https://bronxzoo.com/things-to-do/events",
       "scraper": "html_cards",
       "category": "family"
+    },
+    {
+      "name": "PLG Arts",
+      "url": "https://plgarts.org/programs/",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Red Hook Art Project",
+      "url": "https://www.redhookartproject.org/events",
+      "scraper": "html_cards",
+      "category": "arts"
+    },
+    {
+      "name": "Flamenco Vivo Carlota Santana",
+      "url": "https://flamenco-vivo.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "dance"
+    },
+    {
+      "name": "Center for Traditional Music and Dance",
+      "url": "https://ctmd.org/events/",
+      "scraper": "html_cards",
+      "category": "music"
+    },
+    {
+      "name": "Canada Gallery",
+      "url": "https://canadanewyork.com/events",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "Miguel Abreu Gallery",
+      "url": "https://miguelabreugallery.com/events/",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "Van Doren Waxter",
+      "url": "https://vandorenwaxter.com/events/",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "Bruce Silverstein Gallery",
+      "url": "https://brucesilverstein.com/events/",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "School of Visual Arts",
+      "url": "https://sva.edu/events",
+      "scraper": "html_cards",
+      "category": "art"
+    },
+    {
+      "name": "NYU Institute for Public Knowledge",
+      "url": "https://ipk.nyu.edu/events/",
+      "scraper": "html_cards",
+      "category": "talks"
+    },
+    {
+      "name": "St. Francis College",
+      "url": "https://www.sfc.edu/events",
+      "scraper": "html_cards",
+      "category": "talks"
+    },
+    {
+      "name": "Judson Memorial Church",
+      "url": "https://www.eventbrite.com/api/v3/organizers/32986072425/events/",
+      "scraper": "eventbrite_org",
+      "category": "performing_arts"
+    },
+    {
+      "name": "Church of St. Paul the Apostle",
+      "url": "https://stpaultheapostle.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "Stephen Wise Free Synagogue",
+      "url": "https://www.swfs.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "talks"
+    },
+    {
+      "name": "Ansche Chesed",
+      "url": "https://anschechesed.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "talks"
+    },
+    {
+      "name": "Manny Cantor Center",
+      "url": "https://mannycantor.org/events/",
+      "scraper": "html_cards",
+      "category": "community"
+    },
+    {
+      "name": "Marks JCH of Bensonhurst",
+      "url": "https://www.jchb.org/events/?ical=1",
+      "scraper": "ical",
+      "category": "community"
+    },
+    {
+      "name": "New York Aquarium",
+      "url": "https://nyaquarium.com/things-to-do/events",
+      "scraper": "html_cards",
+      "category": "family"
+    },
+    {
+      "name": "Sundog Theatre",
+      "url": "https://sundogtheatre.org/events/",
+      "scraper": "html_cards",
+      "category": "performing_arts"
+    },
+    {
+      "name": "New York Mycological Society",
+      "url": "https://newyorkmyc.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "outdoors"
+    },
+    {
+      "name": "Amateur Astronomers Association",
+      "url": "https://aaa.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "outdoors"
+    },
+    {
+      "name": "SAJ (Society for the Advancement of Judaism)",
+      "url": "https://saj.nyc/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "talks"
+    },
+    {
+      "name": "Drom NYC",
+      "url": "https://dromnyc.com/events/",
+      "scraper": "html_cards",
+      "category": "music"
+    },
+    {
+      "name": "Powerhouse Arena",
+      "url": "https://powerhousearena.com/events/",
+      "scraper": "html_cards",
+      "category": "books"
+    },
+    {
+      "name": "Perelman Performing Arts Center (PAC NYC)",
+      "url": "https://pacnyc.org/whats-on-all/",
+      "scraper": "html_cards",
+      "category": "performing_arts"
+    },
+    {
+      "name": "Bindlestiff Family Cirkus",
+      "url": "https://www.bindlestiff.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "performing_arts"
+    },
+    {
+      "name": "New York Academy of Medicine",
+      "url": "https://nyam.org/events/",
+      "scraper": "html_cards",
+      "category": "talks"
+    },
+    {
+      "name": "Loreley Beer Garden",
+      "url": "https://www.loreleynyc.com/events",
+      "scraper": "jsonld",
+      "category": "food"
+    },
+    {
+      "name": "New Amsterdam Presents",
+      "url": "https://www.newamrecords.org/events",
+      "scraper": "squarespace",
+      "category": "music"
+    },
+    {
+      "name": "DiMenna Center for Classical Music",
+      "url": "https://www.dimennacenter.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "music"
+    },
+    {
+      "name": "TENET Vocal Artists",
+      "url": "https://tenet.nyc/concerts-4",
+      "scraper": "html_cards",
+      "category": "music"
+    },
+    {
+      "name": "Urban Design Forum",
+      "url": "https://urbandesignforum.org/events/",
+      "scraper": "html_cards",
+      "category": "talks"
+    },
+    {
+      "name": "Integral Yoga Institute New York",
+      "url": "https://iyiny.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "category": "wellness"
+    },
+    {
+      "name": "New York Insight Meditation Center",
+      "url": "https://www.nyimc.org/events",
+      "scraper": "jsonld",
+      "category": "wellness"
+    },
+    {
+      "name": "Brooklyn Zen Center",
+      "url": "https://brooklynzen.org/events/",
+      "scraper": "html_cards",
+      "category": "wellness"
+    },
+    {
+      "name": "Maha Rose Center for Healing",
+      "url": "https://www.maharose.com/events",
+      "scraper": "html_cards",
+      "category": "wellness"
     }
   ],
   "pending": [
