@@ -103,7 +103,7 @@ class GroupByDateAndRenderTests(unittest.TestCase):
         self.assertIn("Late 11PM Set", yday_names)
         self.assertIn("All Night Rave", yday_names)
         self.assertNotIn("Early 8PM Show", yday_names)
-        self.assertIn("Early 8PM Show", [e["name"] for e in ongoing])
+        self.assertEqual(ongoing, [])   # over, so not "On view now" either
 
     def test_render_emits_end_epoch_for_overnight_event_and_skips_bogus(self):
         day = datetime.now(EASTERN).date() + timedelta(days=1)

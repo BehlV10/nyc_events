@@ -3638,6 +3638,12 @@
  ],
  "excluded": [
   {
+   "id": "18051701526",
+   "kind": "organizer",
+   "name": "BuffBoyzz",
+   "reason": "strip club ad, not events"
+  },
+  {
    "id": "18073089199",
    "kind": "organizer",
    "name": "Teri Jon",
