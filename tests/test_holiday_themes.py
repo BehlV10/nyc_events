@@ -59,6 +59,10 @@ class HolidayCss(unittest.TestCase):
             self.assertGreater(os.path.getsize(full_path), 5000, f"Banner file too small: {full_path}")
             self.assertIn(f'[data-theme="{key}"] .banner', css)
 
+    def test_holiday_without_a_photo_keeps_the_skyline(self):
+        self.assertIsNone(H.banner_url(H._BY_KEY["mlk"]))
+        self.assertNotIn('[data-theme="mlk"] .banner-svg-wrap { display: none', H.holiday_theme_css())
+
     def test_every_holiday_keeps_the_everyday_banner_height(self):
         self.assertNotRegex(H.holiday_theme_css(), r"\.banner \{[^}]*min-height")
 
