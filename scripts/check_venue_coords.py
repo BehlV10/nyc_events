@@ -28,7 +28,7 @@ NOT_AT_ITS_ADDRESS = {
     "New York Botanical Garden", "Brooklyn Navy Yard (Duggal Greenhouse)", "Thomas Jefferson Park", "Brookfield Place",
     "Conference House Park", "Hudson River Park (Pier 76)", "Marsha P. Johnson State Park",
     "College of Mount Saint Vincent",
-    "Lehman College Art Gallery",   # and the lookup drops "West" from its street
+    "Lehman College Art Gallery",   # in the Fine Arts building, inside the campus
 }
 
 
